@@ -1,6 +1,17 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { NavIcons, NewsletterForm } from "@/components/InteractiveElements";
+import {
+  IconShieldCheck,
+  IconCreditCard,
+  IconStore,
+  IconGift,
+  IconMapPin,
+  IconPhone,
+  IconMail,
+  IconWhatsApp,
+} from "@/components/StoreIcons";
+import Image from "next/image";
 import Link from "next/link";
 
 export const metadata: Metadata = {
@@ -9,7 +20,7 @@ export const metadata: Metadata = {
     default: "SR Communication | #1 Mobile Store & 0% EMI in Shalimar Garden, Ghaziabad",
     template: "%s | SR Communication"
   },
-  description: "SR Communication is Shalimar Garden & Sahibabad's #1 authorized store for Apple iPhone 18/17, Samsung Galaxy S27/S26, Vivo, OnePlus & Nothing. 0% Downpayment paperless EMI via Bajaj Finserv & IDFC, 100% genuine sealed warranty & instant store pickup.",
+  description: "SR Communication is Shalimar Garden & Sahibabad's authorized store for Apple iPhone 18/17, Samsung Galaxy S27/S26, Vivo, OnePlus & Nothing. 0% Downpayment paperless EMI via Bajaj Finserv & IDFC, genuine sealed warranty & instant store pickup.",
   keywords: [
     "SR Communication",
     "SR Communication Shalimar Garden",
@@ -57,7 +68,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "SR Communication | #1 Mobile Store & 0% EMI in Shalimar Garden, Ghaziabad",
-    description: "Authorized retail destination for iPhone 18/17, Galaxy S27/S26, Vivo, OnePlus. 0% Downpayment EMI, genuine brand warranty & same-day pickup.",
+    description: "Authorized retail store for iPhone 18/17, Galaxy S27/S26, Vivo, OnePlus. 0% Downpayment EMI, genuine brand warranty & same-day pickup.",
     url: 'https://srcommunication.in',
     siteName: 'SR Communication',
     locale: 'en_IN',
@@ -73,7 +84,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: "SR Communication | #1 Mobile Store in Shalimar Garden",
+    title: "SR Communication | Mobile Store in Shalimar Garden",
     description: "Latest smartphones with 0% Downpayment EMI in Shalimar Garden, Ghaziabad.",
     images: ['/favicon.png'],
   },
@@ -191,40 +202,42 @@ export default function RootLayout({
         />
       </head>
       <body>
-        {/* Top Announcement Bar */}
+        {/* Quiet Neighborhood Showroom Strip */}
         <div className="top-banner">
-          <span>⚡ SHALIMAR GARDEN SPECIAL: 0% Downpayment EMI Available on All Top Smartphones!</span>
+          <span>
+            Ug-1, S/14 Shalimar Garden Ext-2, Sahibabad &nbsp;·&nbsp; Open Daily 10:00 AM – 9:30 PM &nbsp;·&nbsp;{' '}
+            <a href="tel:+919717459671" className="top-banner-phone">+91 97174 59671</a>
+          </span>
           <Link href="/store" className="top-banner-btn">
-            Visit Showroom Today →
+            Store Directions →
           </Link>
         </div>
 
         {/* Main Sticky Navbar */}
         <nav className="navbar">
           <div className="container navbar-container">
-            {/* Shop Brand with Official Logo */}
             <Link href="/" className="navbar-brand-link">
-              <img
+              <Image
                 src="/favicon.png"
                 alt="SR Communication Logo"
+                width={40}
+                height={40}
                 className="navbar-logo-image"
               />
               <span className="navbar-brand-text">
-                <span className="brand-primary-text">SR</span> <span className="brand-gradient">Communication</span>
+                <span className="brand-primary-text">SR</span> <span className="brand-accent-text">Communication</span>
               </span>
             </Link>
 
-            {/* Nav Navigation Links */}
             <div className="nav-links">
-              <Link href="/#catalog" className="nav-link-item">Catalog</Link>
-              <Link href="/#categories" className="nav-link-item">Categories</Link>
-              <Link href="/#emi-calculator" className="nav-link-item">0% EMI Calculator</Link>
-              <Link href="/#deals" className="nav-link-item">Exchange Deals</Link>
+              <Link href="/#catalog" className="nav-link-item">Stock &amp; Prices</Link>
+              <Link href="/#emi-calculator" className="nav-link-item">0% EMI Planner</Link>
+              <Link href="/#deals" className="nav-link-item">Phone Exchange</Link>
+              <Link href="/about" className="nav-link-item">Our Story</Link>
               <Link href="/store" className="nav-link-item">Showroom</Link>
-              <Link href="/contact" className="nav-contact-pill">Contact</Link>
+              <Link href="/contact" className="nav-contact-pill">Contact Us</Link>
             </div>
 
-            {/* Right Action Icons Cluster */}
             <NavIcons />
           </div>
         </nav>
@@ -232,84 +245,85 @@ export default function RootLayout({
         {/* Page Content */}
         <main className="main-content-wrap">{children}</main>
 
-        {/* Global Luxury Dark Footer */}
+        {/* Global Warm Charcoal Footer */}
         <footer className="footer" id="contact">
-          {/* Pre-footer Trust Strip */}
+          {/* Pre-footer Showroom Promises */}
           <div className="footer-pre-strip">
             <div className="container">
               <div className="footer-trust-grid">
                 <div className="footer-trust-item">
-                  <span className="footer-trust-icon">🛡️</span>
+                  <span className="footer-trust-icon"><IconShieldCheck size={22} /></span>
                   <div>
-                    <h5>100% Original Products</h5>
-                    <p>Brand Sealed with Official Manufacturer Warranty</p>
+                    <h5>Unboxed in Front of You</h5>
+                    <p>Factory-sealed Indian units with proper GST tax invoice</p>
                   </div>
                 </div>
                 <div className="footer-trust-item">
-                  <span className="footer-trust-icon">💳</span>
+                  <span className="footer-trust-icon"><IconCreditCard size={22} /></span>
                   <div>
-                    <h5>0% Downpayment EMI</h5>
-                    <p>On-spot paperless approval via Bajaj &amp; IDFC</p>
+                    <h5>15-Min Counter 0% EMI</h5>
+                    <p>Bajaj Finserv, IDFC First &amp; HDFC processed on the spot</p>
                   </div>
                 </div>
                 <div className="footer-trust-item">
-                  <span className="footer-trust-icon">⚡</span>
+                  <span className="footer-trust-icon"><IconStore size={22} /></span>
                   <div>
-                    <h5>30-Min Store Pickup</h5>
-                    <p>Ready for pickup today in Shalimar Garden</p>
+                    <h5>Same-Day Counter Pickup</h5>
+                    <p>Hold your favorite color on WhatsApp before coming over</p>
                   </div>
                 </div>
                 <div className="footer-trust-item">
-                  <span className="footer-trust-icon">🎁</span>
+                  <span className="footer-trust-icon"><IconGift size={22} /></span>
                   <div>
-                    <h5>Free Screen Guard &amp; Case</h5>
-                    <p>Complimentary setup &amp; data transfer</p>
+                    <h5>Complimentary Data Setup</h5>
+                    <p>Free WhatsApp chat transfer, tempered glass &amp; cover</p>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Main Footer Columns */}
           <div className="container">
             <div className="footer-grid">
               {/* Col 1: Store Brand & Info */}
               <div className="footer-brand-col">
                 <Link href="/" className="footer-brand-link">
-                  <img
+                  <Image
                     src="/favicon.png"
                     alt="SR Communication Logo"
+                    width={40}
+                    height={40}
                     className="footer-logo-image"
                   />
                   <span className="footer-brand-text">
-                    SR <span className="brand-gradient-light">Communication</span>
+                    SR <span className="brand-footer-accent">Communication</span>
                   </span>
                 </Link>
 
                 <p className="footer-brand-desc">
-                  Shalimar Garden&apos;s most trusted mobile &amp; electronics showroom for over 15 years. Authorized retail partner for Apple, Samsung, Vivo, OnePlus, and Nothing.
+                  Family-run authorized mobile &amp; accessories showroom in Shalimar Garden since 2011. Honest prices, official warranty, and zero-pressure advice.
                 </p>
 
                 <div className="footer-store-meta">
                   <div className="store-meta-line">
-                    <span className="meta-dot">📍</span>
+                    <span className="meta-dot"><IconMapPin size={15} /></span>
                     <span>Ug-1, S/14 Shalimar Garden Ext-2, Sahibabad, Ghaziabad, UP 201005</span>
                   </div>
                   <div className="store-meta-line">
-                    <span className="meta-dot">📞</span>
+                    <span className="meta-dot"><IconPhone size={15} /></span>
                     <span>
                       <a href="tel:+919717459671"><strong>+91 97174 59671</strong></a> / <a href="tel:+919958143420">+91 99581 43420</a>
                     </span>
                   </div>
                   <div className="store-meta-line">
-                    <span className="meta-dot">✉️</span>
+                    <span className="meta-dot"><IconMail size={15} /></span>
                     <span>srcommunication98@gmail.com</span>
                   </div>
                 </div>
 
                 <div className="footer-hours-badge">
                   <span className="live-status-dot"></span>
-                  <span>Showroom Open: <strong>10:00 AM – 9:30 PM (7 Days)</strong></span>
+                  <span>Showroom Open: <strong>10:00 AM – 9:30 PM (All 7 Days)</strong></span>
                 </div>
               </div>
 
@@ -328,7 +342,7 @@ export default function RootLayout({
 
               {/* Col 3: Brands */}
               <div className="footer-links-col">
-                <h4 className="footer-col-title">TOP BRANDS</h4>
+                <h4 className="footer-col-title">BRANDS WE CARRY</h4>
                 <ul className="footer-nav-list">
                   <li><Link href="/#catalog">Apple iPhone</Link></li>
                   <li><Link href="/#catalog">Samsung Galaxy</Link></li>
@@ -341,37 +355,36 @@ export default function RootLayout({
                 </ul>
               </div>
 
-              {/* Col 4: Services & EMI */}
+              {/* Col 4: Store & Support */}
               <div className="footer-links-col">
-                <h4 className="footer-col-title">STORE &amp; EMI</h4>
+                <h4 className="footer-col-title">STORE &amp; HELP</h4>
                 <ul className="footer-nav-list">
-                  <li><Link href="/#emi-calculator">0% Finance Calculator</Link></li>
-                  <li><Link href="/#deals">Old Phone Exchange Bonus</Link></li>
-                  <li><Link href="/store">Showroom Map &amp; Directions</Link></li>
-                  <li><Link href="/about">About Our Founders</Link></li>
-                  <li><Link href="/contact">Customer Support Desk</Link></li>
+                  <li><Link href="/#emi-calculator">0% EMI Planner</Link></li>
+                  <li><Link href="/#deals">Old Phone Exchange</Link></li>
+                  <li><Link href="/store">Showroom Map &amp; Metro</Link></li>
+                  <li><Link href="/about">About Sanjeev &amp; Ajit</Link></li>
+                  <li><Link href="/contact">Contact &amp; Helpline</Link></li>
                   <li>
                     <a
-                      href="https://wa.me/919717459671?text=Hi%20SR%20Communication,%20I%20have%20an%20inquiry%20regarding%20smartphone%20pricing."
+                      href="https://wa.me/919717459671?text=Hi%20SR%20Communication,%20I%20wanted%20to%20check%20a%20smartphone%20price%20today."
                       target="_blank"
                       rel="noopener noreferrer"
                       className="footer-wa-link"
                     >
-                      💬 Chat on WhatsApp
+                      <IconWhatsApp size={15} /> WhatsApp Desk
                     </a>
                   </li>
                 </ul>
               </div>
 
-              {/* Col 5: Newsletter & Updates */}
+              {/* Col 5: Launch Updates */}
               <div className="footer-links-col footer-newsletter-col">
-                <h4 className="footer-col-title">GET LAUNCH DEALS</h4>
+                <h4 className="footer-col-title">LAUNCH &amp; PRICE ALERTS</h4>
                 <p className="footer-news-desc">
-                  Be the first to get price drops, launch pre-orders, and holiday 0% downpayment finance schemes in Shalimar Garden.
+                  Leave your email or number if you want a note when new models arrive or festive cashbacks go live.
                 </p>
                 <NewsletterForm />
 
-                {/* Direct Showroom Actions */}
                 <div className="footer-action-pills">
                   <a
                     href="https://www.google.com/maps/dir//SR+COMMUNICATION,+Shop+No,+S.M.+Mall,+Block+B,+Shalimar+Garden,+Sahibabad,+Ghaziabad,+Uttar+Pradesh+201005"
@@ -379,18 +392,17 @@ export default function RootLayout({
                     rel="noopener noreferrer"
                     className="footer-action-pill"
                   >
-                    📍 Get Directions
+                    <IconMapPin size={14} /> Get Directions
                   </a>
                   <a href="tel:+919717459671" className="footer-action-pill">
-                    📞 Call Showroom
+                    <IconPhone size={14} /> Call Counter
                   </a>
                 </div>
               </div>
             </div>
 
-            {/* Partner Strip */}
             <div className="footer-partner-strip">
-              <span className="partner-label">Authorized Finance &amp; Payment Partners:</span>
+              <span className="partner-label">In-Store Finance &amp; Payment Desks:</span>
               <div className="partner-badges-wrap">
                 <span className="partner-chip">Bajaj Finserv</span>
                 <span className="partner-chip">IDFC First Bank</span>
@@ -401,29 +413,26 @@ export default function RootLayout({
               </div>
             </div>
 
-            {/* Price & Market Variance Disclaimer Strip */}
             <div className="footer-disclaimer-strip">
               <div className="disclaimer-title-row">
-                <span className="disclaimer-icon">⚠️</span>
-                <span className="disclaimer-heading">PRICE &amp; MARKET VARIANCE DISCLAIMER:</span>
+                <span className="disclaimer-heading">PRICE &amp; STOCK NOTE:</span>
               </div>
               <p className="disclaimer-text">
-                All product specifications, stock status, and prices displayed on this website are indicative and subject to change without prior notice based on dynamic real-time market supply, demand fluctuations, brand price revisions, and current in-store promotional schemes. Final selling prices, eligible bank cashbacks, and invoice billing will be verified and confirmed at the SR Communication showroom at the time of purchase.
+                Prices and stock levels listed here are regularly updated for reference. Final in-store rates can reflect daily manufacturer price revisions, bank card cashback schemes, and exchange bonuses verified directly at the SR Communication counter during billing.
               </p>
             </div>
 
-            {/* Bottom Copyright & Legal Links */}
             <div className="footer-bottom">
               <div className="footer-copyright">
-                © {new Date().getFullYear()} <strong>SR Communication</strong>. All Rights Reserved. Authorized Mobile Retailer.
+                © {new Date().getFullYear()} <strong>SR Communication</strong> · GSTIN: 09AKEPJ4696D1ZZ · Shalimar Garden Ext-2, Ghaziabad.
               </div>
               <div className="footer-legal-links">
                 <Link href="/privacy">Privacy Policy</Link>
-                <span className="separator">•</span>
-                <Link href="/terms">Terms of Service</Link>
-                <span className="separator">•</span>
-                <Link href="/store">Showroom Map</Link>
-                <span className="separator">•</span>
+                <span className="separator">·</span>
+                <Link href="/terms">Terms &amp; Conditions</Link>
+                <span className="separator">·</span>
+                <Link href="/about">About Us</Link>
+                <span className="separator">·</span>
                 <Link href="/contact">Contact</Link>
               </div>
             </div>

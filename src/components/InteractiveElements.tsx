@@ -1,9 +1,25 @@
 "use client";
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import Link from 'next/link';
 import { PRODUCTS, Product } from '@/data/products';
+import { CATEGORIES, BRANDS } from '@/data/categories';
+import {
+  IconSmartphone,
+  IconShoppingBag,
+  IconCreditCard,
+  IconSwap,
+  IconMapPin,
+  IconPhone,
+  IconWhatsApp,
+  IconStore,
+  IconCheck,
+  IconArrowRight,
+  IconEye,
+  IconFileText,
+  IconBank,
+} from './StoreIcons';
 
 // Cart Item Interface
 export interface CartItem {
@@ -18,24 +34,46 @@ export interface CartItem {
 }
 
 const STORE_WHATSAPP = "919717459671";
-const STORE_PHONE = "+91 9717459671";
+const STORE_PHONE = "+91 97174 59671";
 
-// Universal Client Portal to break out of all parent stacking contexts (sticky navbars, cards)
+// Human-friendly badge label helper
+const BADGE_LABELS: Record<string, string> = {
+  HOT: "Most Asked",
+  NEW: "Just Arrived",
+  BESTSELLER: "Counter Favorite",
+  "TOP RATED": "Top Pick",
+  SALE: "Store Offer",
+};
+
+// Dispatch cross-component filter trigger to CatalogSection
+function triggerCatalogFilter(category?: string, brand?: string) {
+  window.dispatchEvent(
+    new CustomEvent('sr-filter-catalog', {
+      detail: { category: category || 'All', brand: brand || 'All' },
+    })
+  );
+  const el = document.getElementById('catalog');
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+const subscribeNoop = () => () => {};
+
+// Universal Client Portal to break out of parent stacking contexts (sticky navbars, cards)
 function ClientPortal({ children, lockScroll = true }: { children: React.ReactNode; lockScroll?: boolean }) {
-  const [mounted, setMounted] = useState(false);
+  const isClient = useSyncExternalStore(subscribeNoop, () => true, () => false);
 
   useEffect(() => {
-    setMounted(true);
-    if (lockScroll) {
-      const prevOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-      return () => {
-        document.body.style.overflow = prevOverflow;
-      };
-    }
-  }, [lockScroll]);
+    if (!isClient || !lockScroll) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isClient, lockScroll]);
 
-  if (!mounted || typeof document === 'undefined') return null;
+  if (!isClient || typeof document === 'undefined') return null;
   return createPortal(children, document.body);
 }
 
@@ -54,15 +92,14 @@ export function NavIcons() {
         const stored = JSON.parse(localStorage.getItem('sr_cart') || '[]');
         const total = stored.reduce((acc: number, item: CartItem) => acc + (item.quantity || 1), 0);
         setCartCount(total);
-      } catch (e) {
+      } catch {
         setCartCount(0);
       }
     };
 
     updateCount();
     window.addEventListener('cart-updated', updateCount);
-    
-    // Keyboard shortcut for search
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
@@ -90,9 +127,9 @@ export function NavIcons() {
           onClick={() => setSearchOpen(true)}
           className="nav-icon-btn search-nav-btn"
           aria-label="Search Catalog"
-          title="Search (Ctrl + K)"
+          title="Search models (Ctrl + K)"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
@@ -100,44 +137,37 @@ export function NavIcons() {
           <kbd className="kbd-shortcut">⌘K</kbd>
         </button>
 
-        {/* WhatsApp Call / Chat direct */}
+        {/* WhatsApp Chat Direct */}
         <a
-          href={`https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent("Hi SR Communication, I'm visiting your website and have a question about smartphone availability.")}`}
+          href={`https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent("Hi SR Communication, I'm browsing your website and wanted to ask about phone availability and today's store price.")}`}
           target="_blank"
           rel="noopener noreferrer"
           className="nav-icon-btn whatsapp-nav-btn"
-          title="Chat with SR Communication on WhatsApp"
+          title="Message our counter on WhatsApp"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.592 2.654-.696c1.001.599 1.804.85 2.806.85 3.181 0 5.767-2.586 5.768-5.766 0-3.18-2.586-5.767-5.768-5.767zm0 10.365c-.878 0-1.637-.253-2.392-.728l-.171-.107-1.776.466.474-1.731-.118-.188c-.521-.828-.797-1.499-.797-2.277 0-2.536 2.064-4.6 4.6-4.6 2.536 0 4.6 2.064 4.6 4.6 0 2.536-2.064 4.6-4.6 4.6z"/>
-            <path d="M12 2C6.48 2 2 6.48 2 12c0 1.82.49 3.53 1.35 5L2 22l5.16-1.33c1.44.82 3.11 1.29 4.88 1.29 5.52 0 10-4.48 10-10S17.52 2 12 2zm0 18.04c-1.58 0-3.08-.44-4.38-1.2l-.31-.18-3.06.8 1.13-2.98-.2-.33c-.85-1.34-1.3-2.91-1.3-4.52 0-4.49 3.65-8.14 8.14-8.14 4.49 0 8.14 3.65 8.14 8.14 0 4.49-3.65 8.14-8.14 8.14z"/>
-          </svg>
+          <IconWhatsApp size={18} />
           <span className="wa-text-label">WhatsApp</span>
         </a>
 
-        {/* Shopping Cart Button */}
+        {/* Bag / Reservation List Button */}
         <button
           onClick={() => setCartOpen(true)}
           className="nav-icon-btn cart-btn-wrap"
-          aria-label="Shopping Cart"
-          title="Shopping Cart"
+          aria-label="Reserved Devices Bag"
+          title="Reserved Devices"
         >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="9" cy="21" r="1"></circle>
-            <circle cx="20" cy="21" r="1"></circle>
-            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-          </svg>
+          <IconShoppingBag size={19} />
           {cartCount > 0 && <span className="cart-counter-badge">{cartCount}</span>}
         </button>
 
-        {/* Mobile Hamburger Menu Toggle Button */}
+        {/* Mobile Menu Toggle */}
         <button
           onClick={() => setMenuOpen(true)}
           className="nav-icon-btn mobile-menu-toggle-btn"
           aria-label="Open Navigation Menu"
           title="Open Menu"
         >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <line x1="3" y1="6" x2="21" y2="6"></line>
             <line x1="3" y1="12" x2="21" y2="12"></line>
             <line x1="3" y1="18" x2="21" y2="18"></line>
@@ -145,10 +175,7 @@ export function NavIcons() {
         </button>
       </div>
 
-      {/* Slide-out Cart Drawer */}
       <CartDrawer isOpen={cartOpen} onClose={() => setCartOpen(false)} />
-
-      {/* Global Instant Search Modal */}
       <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
 
       {/* Mobile Navigation Drawer */}
@@ -158,9 +185,9 @@ export function NavIcons() {
             <div className="mobile-menu-drawer" onClick={(e) => e.stopPropagation()}>
               <div className="mobile-menu-header">
                 <Link href="/" onClick={() => setMenuOpen(false)} className="navbar-brand-link">
-                  <img src="/favicon.png" alt="SR Communication" className="navbar-logo-image" style={{ width: 32, height: 32 }} />
-                  <span className="navbar-brand-text" style={{ fontSize: '1.2rem' }}>
-                    <span className="brand-primary-text">SR</span> <span className="brand-gradient">Communication</span>
+                  <Image src="/favicon.png" alt="SR Communication" width={32} height={32} className="navbar-logo-image" />
+                  <span className="navbar-brand-text" style={{ fontSize: '1.15rem' }}>
+                    <span className="brand-primary-text">SR</span> <span className="brand-accent-text">Communication</span>
                   </span>
                 </Link>
                 <button
@@ -175,63 +202,71 @@ export function NavIcons() {
               <div className="mobile-menu-body">
                 <div className="mobile-menu-links">
                   <Link href="/#catalog" onClick={() => setMenuOpen(false)} className="mobile-nav-link">
-                    <span className="mobile-link-icon">📱</span>
+                    <span className="mobile-link-icon"><IconSmartphone size={20} /></span>
                     <div>
-                      <strong>All Smartphones & Catalog</strong>
-                      <span>Browse 60+ latest phones, specs & pricing</span>
+                      <strong>Phones &amp; Accessories</strong>
+                      <span>Browse 61 stocked models &amp; prices</span>
                     </div>
                   </Link>
 
                   <Link href="/#categories" onClick={() => setMenuOpen(false)} className="mobile-nav-link">
-                    <span className="mobile-link-icon">🎧</span>
+                    <span className="mobile-link-icon"><IconShoppingBag size={20} /></span>
                     <div>
-                      <strong>Shop by Category</strong>
-                      <span>Audio, Smartwatches, Tablets & Accessories</span>
+                      <strong>Departments</strong>
+                      <span>Earbuds, Watches, iPads &amp; Chargers</span>
                     </div>
                   </Link>
 
                   <Link href="/#emi-calculator" onClick={() => setMenuOpen(false)} className="mobile-nav-link">
-                    <span className="mobile-link-icon">⚡</span>
+                    <span className="mobile-link-icon"><IconCreditCard size={20} /></span>
                     <div>
-                      <strong>0% Downpayment EMI Calculator</strong>
-                      <span>Calculate Bajaj & IDFC zero-interest finance</span>
+                      <strong>Monthly 0% EMI Planner</strong>
+                      <span>Check Bajaj Finserv, IDFC &amp; HDFC plans</span>
                     </div>
                   </Link>
 
                   <Link href="/#deals" onClick={() => setMenuOpen(false)} className="mobile-nav-link">
-                    <span className="mobile-link-icon">🔄</span>
+                    <span className="mobile-link-icon"><IconSwap size={20} /></span>
                     <div>
-                      <strong>Old Phone Exchange Deals</strong>
-                      <span>Up to ₹8,000 instant trade-in value</span>
+                      <strong>Exchange Your Old Phone</strong>
+                      <span>5-minute counter quote up to ₹35,000</span>
                     </div>
                   </Link>
 
                   <Link href="/store" onClick={() => setMenuOpen(false)} className="mobile-nav-link">
-                    <span className="mobile-link-icon">📍</span>
+                    <span className="mobile-link-icon"><IconMapPin size={20} /></span>
                     <div>
-                      <strong>Showroom Location & Timings</strong>
-                      <span>Shalimar Garden, Sahibabad (10 AM - 9 PM)</span>
+                      <strong>Visit Shalimar Garden Store</strong>
+                      <span>Directions near S.M. Mall &amp; timings</span>
+                    </div>
+                  </Link>
+
+                  <Link href="/about" onClick={() => setMenuOpen(false)} className="mobile-nav-link">
+                    <span className="mobile-link-icon"><IconStore size={20} /></span>
+                    <div>
+                      <strong>About Sanjeev &amp; Ajit</strong>
+                      <span>Serving Sahibabad families since 2011</span>
                     </div>
                   </Link>
 
                   <Link href="/contact" onClick={() => setMenuOpen(false)} className="mobile-nav-link">
-                    <span className="mobile-link-icon">📞</span>
+                    <span className="mobile-link-icon"><IconPhone size={20} /></span>
                     <div>
-                      <strong>Contact & Support</strong>
-                      <span>Helpline, GST Invoice & inquiries</span>
+                      <strong>Contact &amp; Callback</strong>
+                      <span>Call counter, WhatsApp &amp; GST info</span>
                     </div>
                   </Link>
                 </div>
 
                 <div className="mobile-menu-actions">
                   <a
-                    href={`https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent("Hi SR Communication, I'm visiting your website on mobile and would like to inquire about phone stock and offers.")}`}
+                    href={`https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent("Hi SR Communication, I'm browsing on mobile and wanted to ask about phone availability and today's price.")}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn btn-whatsapp-full"
                     style={{ justifyContent: 'center' }}
                   >
-                    💬 Chat on WhatsApp
+                    <IconWhatsApp size={18} /> Message Store on WhatsApp
                   </a>
 
                   <a
@@ -239,14 +274,14 @@ export function NavIcons() {
                     className="btn btn-outline"
                     style={{ justifyContent: 'center', width: '100%', marginTop: '10px' }}
                   >
-                    📞 Call Store (+91 97174 59671)
+                    <IconPhone size={16} /> Call Counter (+91 97174 59671)
                   </a>
                 </div>
 
                 <div className="mobile-store-timing-card">
-                  <span>🏪 <strong>SR Communication</strong></span>
+                  <span><strong>SR Communication</strong></span>
                   <p>Ug-1, S/14 Shalimar Garden Ext-2, Sahibabad, Ghaziabad, UP 201005</p>
-                  <small>Open 7 Days a Week: 10:00 AM – 9:00 PM</small>
+                  <small>Open daily: 10:00 AM – 9:30 PM</small>
                 </div>
               </div>
             </div>
@@ -269,7 +304,7 @@ export function SearchModal({ isOpen, onClose }: { isOpen: boolean; onClose: () 
     if (selectedBrand !== 'All') {
       list = list.filter((p) => p.brand.toLowerCase() === selectedBrand.toLowerCase());
     }
-    if (!query.trim()) return list.slice(0, 8); // show popular 8
+    if (!query.trim()) return list.slice(0, 8);
     const q = query.toLowerCase().trim();
     return list.filter(
       (p) =>
@@ -287,93 +322,95 @@ export function SearchModal({ isOpen, onClose }: { isOpen: boolean; onClose: () 
       <div className="modal-backdrop" onClick={onClose}>
         <div className="search-modal-box" onClick={(e) => e.stopPropagation()}>
           <div className="search-input-header">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search phones, specs (e.g. iPhone 16, Snapdragon, 200MP, AirPods)..."
-            autoFocus
-            className="search-main-input"
-          />
-          {query.trim().length > 0 && (
-            <button
-              onClick={() => setQuery('')}
-              className="search-clear-query-btn"
-              title="Clear search"
-              aria-label="Clear search"
-            >
-              ✕
-            </button>
-          )}
-          <button className="search-close-btn" onClick={onClose} aria-label="Close search">Esc</button>
-        </div>
-
-        {/* Quick brand filter tags */}
-        <div className="search-filter-pills">
-          {['All', 'Apple', 'Samsung', 'Vivo', 'OnePlus', 'Nothing', 'Xiaomi', 'Realme', 'Oppo'].map((b) => (
-            <button
-              key={b}
-              onClick={() => setSelectedBrand(b)}
-              className={`search-pill ${selectedBrand === b ? 'active' : ''}`}
-            >
-              {b}
-            </button>
-          ))}
-        </div>
-
-        {/* Results List */}
-        <div className="search-results-list">
-          {filtered.length > 0 ? (
-            filtered.map((item) => (
-              <Link
-                href={`/product/${item.slug}`}
-                key={item.id}
-                onClick={onClose}
-                className="search-result-item"
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--primary)' }}>
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search iPhone 18, Galaxy S26, Vivo, AirPods, Snapdragon..."
+              autoFocus
+              className="search-main-input"
+            />
+            {query.trim().length > 0 && (
+              <button
+                onClick={() => setQuery('')}
+                className="search-clear-query-btn"
+                title="Clear search"
+                aria-label="Clear search"
               >
-                <div className="search-item-img">
-                  <Image
-                    src={item.image}
-                    alt={item.name}
-                    width={50}
-                    height={50}
-                    style={{ objectFit: 'contain' }}
-                  />
-                </div>
-                <div className="search-item-info">
-                  <div className="search-item-title-row">
-                    <span className="search-item-brand">{item.brand}</span>
-                    <span className="search-item-title">{item.name}</span>
-                    {item.badge && <span className="mini-badge">{item.badge}</span>}
-                  </div>
-                  <div className="search-item-specs">
-                    {item.specs.processor && <span>{item.specs.processor}</span>}
-                    {item.specs.camera && <span>• {item.specs.camera.split('+')[0]}</span>}
-                  </div>
-                </div>
-                <div className="search-item-price-col">
-                  <span className="search-price">{item.formattedPrice}</span>
-                  <span className="search-emi">{item.emiStartsAt}</span>
-                </div>
-              </Link>
-            ))
-          ) : (
-            <div className="search-empty-state">
-              <p>No products found matching &quot;{query}&quot;</p>
-              <span>Try searching for &quot;iPhone&quot;, &quot;Samsung&quot;, &quot;Vivo&quot;, or &quot;AirPods&quot;</span>
-            </div>
-          )}
-        </div>
+                ✕
+              </button>
+            )}
+            <button className="search-close-btn" onClick={onClose} aria-label="Close search">Esc</button>
+          </div>
 
-        <div className="search-footer-hint">
-          <span>Tip: Press <strong>ESC</strong> to close or click any item to view full specs & 0% EMI details.</span>
+          <div className="search-filter-pills">
+            {['All', 'Apple', 'Samsung', 'Vivo', 'OnePlus', 'Nothing', 'Xiaomi', 'Realme', 'Oppo'].map((b) => (
+              <button
+                key={b}
+                onClick={() => setSelectedBrand(b)}
+                className={`search-pill ${selectedBrand === b ? 'active' : ''}`}
+              >
+                {b}
+              </button>
+            ))}
+          </div>
+
+          <div className="search-results-list">
+            {filtered.length > 0 ? (
+              filtered.map((item) => (
+                <Link
+                  href={`/product/${item.slug}`}
+                  key={item.id}
+                  onClick={onClose}
+                  className="search-result-item"
+                >
+                  <div className="search-item-img">
+                    <Image
+                      src={item.image}
+                      alt={item.name}
+                      width={50}
+                      height={50}
+                      style={{ objectFit: 'contain' }}
+                    />
+                  </div>
+                  <div className="search-item-info">
+                    <div className="search-item-title-row">
+                      <span className="search-item-brand">{item.brand}</span>
+                      <span className="search-item-title">{item.name}</span>
+                      {item.badge && (
+                        <span className="mini-badge">
+                          {BADGE_LABELS[item.badge] || item.badge}
+                        </span>
+                      )}
+                    </div>
+                    <div className="search-item-specs">
+                      {item.specs.processor && <span>{item.specs.processor}</span>}
+                      {item.specs.camera && <span> · {item.specs.camera.split('+')[0]}</span>}
+                    </div>
+                  </div>
+                  <div className="search-item-price-col">
+                    <span className="search-price">{item.formattedPrice}</span>
+                    <span className="search-emi">From {item.emiStartsAt}</span>
+                  </div>
+                </Link>
+              ))
+            ) : (
+              <div className="search-empty-state">
+                <p>No models matched &quot;{query}&quot;.</p>
+                <span>Call us on +91 97174 59671 — we can often arrange specific storage variants within 24 hours.</span>
+              </div>
+            )}
+          </div>
+
+          <div className="search-footer-hint">
+            <span>Press <strong>ESC</strong> to close, or pick any phone to see full specs and showroom EMI terms.</span>
+          </div>
         </div>
       </div>
-    </div>
     </ClientPortal>
   );
 }
@@ -381,23 +418,28 @@ export function SearchModal({ isOpen, onClose }: { isOpen: boolean; onClose: () 
 // ==========================================
 // 3. CART DRAWER WITH WHATSAPP CHECKOUT
 // ==========================================
-export function CartDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+function readStoredCart(): CartItem[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    return JSON.parse(localStorage.getItem('sr_cart') || '[]');
+  } catch {
+    return [];
+  }
+}
 
-  const loadCart = () => {
-    try {
-      const stored = JSON.parse(localStorage.getItem('sr_cart') || '[]');
-      setCartItems(stored);
-    } catch (e) {
-      setCartItems([]);
-    }
-  };
+export function CartDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  if (!isOpen) return null;
+  return <CartDrawerContent onClose={onClose} />;
+}
+
+function CartDrawerContent({ onClose }: { onClose: () => void }) {
+  const [cartItems, setCartItems] = useState<CartItem[]>(() => readStoredCart());
 
   useEffect(() => {
-    if (isOpen) {
-      loadCart();
-    }
-  }, [isOpen]);
+    const syncCart = () => setCartItems(readStoredCart());
+    window.addEventListener('cart-updated', syncCart);
+    return () => window.removeEventListener('cart-updated', syncCart);
+  }, []);
 
   const updateQuantity = (id: string, delta: number) => {
     const updated = cartItems
@@ -432,92 +474,92 @@ export function CartDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () =
 
   const handleWhatsAppCheckout = () => {
     if (cartItems.length === 0) return;
-    
-    let message = "🛍️ *New Order Request from SR Communication Website:*\n\n";
+
+    let message = "Hi SR Communication, I'd like to hold/check store availability for these items:\n\n";
     cartItems.forEach((item, idx) => {
-      message += `${idx + 1}. *${item.name}* (${item.brand})\n   Qty: ${item.quantity} × ${item.formattedPrice} = ₹${(item.price * item.quantity).toLocaleString('en-IN')}\n`;
+      message += `${idx + 1}. ${item.name} (${item.brand}) — Qty: ${item.quantity} × ${item.formattedPrice} = ₹${(item.price * item.quantity).toLocaleString('en-IN')}\n`;
     });
-    message += `\n*Total Amount:* ₹${subtotal.toLocaleString('en-IN')}\n`;
-    message += `*Pickup Store:* SR Communication, Shalimar Garden Ext-2, Ghaziabad\n`;
-    message += `*Financing:* Please share 0% EMI options for this order.\n\nIs this ready for pickup today?`;
+    message += `\nEstimated Total: ₹${subtotal.toLocaleString('en-IN')}\n`;
+    message += `Pickup Store: SR Communication, Shalimar Garden Ext-2, Sahibabad\n`;
+    message += `\nCould you confirm sealed stock and today's counter offer?`;
 
     const url = `https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(message)}`;
     window.open(url, '_blank');
   };
 
-  if (!isOpen) return null;
-
   return (
     <ClientPortal>
       <div className="drawer-overlay" onClick={onClose}>
         <div className="cart-drawer-panel" onClick={(e) => e.stopPropagation()}>
-        <div className="drawer-header">
-          <div className="drawer-title-group">
-            <h3>Your Shopping Cart</h3>
-            <span className="cart-count-pill">{cartItems.reduce((a, b) => a + b.quantity, 0)} items</span>
-          </div>
-          <button className="drawer-close-btn" onClick={onClose}>✕</button>
-        </div>
-
-        <div className="drawer-content">
-          {cartItems.length > 0 ? (
-            <div className="cart-items-wrapper">
-              {cartItems.map((item) => (
-                <div className="cart-row-card" key={item.id}>
-                  <div className="cart-row-img">
-                    <Image src={item.image} alt={item.name} width={65} height={65} style={{ objectFit: 'contain' }} />
-                  </div>
-                  <div className="cart-row-details">
-                    <span className="cart-row-brand">{item.brand}</span>
-                    <h4 className="cart-row-name">{item.name}</h4>
-                    <span className="cart-row-price">{item.formattedPrice}</span>
-                  </div>
-                  <div className="cart-row-actions">
-                    <div className="qty-control">
-                      <button onClick={() => updateQuantity(item.id, -1)} aria-label="Decrease quantity">−</button>
-                      <span>{item.quantity}</span>
-                      <button onClick={() => updateQuantity(item.id, 1)} aria-label="Increase quantity">+</button>
-                    </div>
-                    <button onClick={() => removeItem(item.id)} className="remove-item-btn" title="Remove item">
-                      🗑
-                    </button>
-                  </div>
-                </div>
-              ))}
+          <div className="drawer-header">
+            <div className="drawer-title-group">
+              <h3>Your Shortlist</h3>
+              <span className="cart-count-pill">{cartItems.reduce((a, b) => a + b.quantity, 0)} items</span>
             </div>
-          ) : (
-            <div className="empty-cart-view">
-              <span className="empty-cart-icon">🛒</span>
-              <h4>Your cart is empty</h4>
-              <p>Explore our latest smartphones, earbuds, and accessories to add products to your cart.</p>
-              <button onClick={onClose} className="btn btn-primary" style={{ marginTop: '16px' }}>
-                Browse Catalog →
+            <button className="drawer-close-btn" onClick={onClose} aria-label="Close shortlist">✕</button>
+          </div>
+
+          <div className="drawer-content">
+            {cartItems.length > 0 ? (
+              <div className="cart-items-wrapper">
+                {cartItems.map((item) => (
+                  <div className="cart-row-card" key={item.id}>
+                    <div className="cart-row-img">
+                      <Image src={item.image} alt={item.name} width={65} height={65} style={{ objectFit: 'contain' }} />
+                    </div>
+                    <div className="cart-row-details">
+                      <span className="cart-row-brand">{item.brand}</span>
+                      <h4 className="cart-row-name">{item.name}</h4>
+                      <span className="cart-row-price">{item.formattedPrice}</span>
+                    </div>
+                    <div className="cart-row-actions">
+                      <div className="qty-control">
+                        <button onClick={() => updateQuantity(item.id, -1)} aria-label="Decrease quantity">−</button>
+                        <span>{item.quantity}</span>
+                        <button onClick={() => updateQuantity(item.id, 1)} aria-label="Increase quantity">+</button>
+                      </div>
+                      <button onClick={() => removeItem(item.id)} className="remove-item-btn" title="Remove item" aria-label="Remove item">
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="empty-cart-view">
+                <span className="empty-cart-icon">
+                  <IconShoppingBag size={36} />
+                </span>
+                <h4>Your shortlist is empty</h4>
+                <p>Add any phone, watch, or charger you want to compare or hold before dropping by our Shalimar Garden showroom.</p>
+                <button onClick={onClose} className="btn btn-primary" style={{ marginTop: '16px' }}>
+                  Browse Devices
+                </button>
+              </div>
+            )}
+          </div>
+
+          {cartItems.length > 0 && (
+            <div className="drawer-footer">
+              <div className="drawer-subtotal-row">
+                <span>Estimated Total:</span>
+                <strong>₹{subtotal.toLocaleString('en-IN')}</strong>
+              </div>
+              <div className="drawer-badge-row">
+                <span><IconCheck size={14} /> 0% downpayment EMI available at counter</span>
+                <span><IconCheck size={14} /> Sealed box opened right in front of you</span>
+              </div>
+              <button onClick={handleWhatsAppCheckout} className="btn btn-whatsapp-full">
+                <IconWhatsApp size={18} /> Ask Counter &amp; Hold Stock on WhatsApp
               </button>
+              <div className="drawer-footer-actions">
+                <button onClick={clearCart} className="clear-cart-link">Clear List</button>
+                <span className="call-store-note">Or call: <strong>{STORE_PHONE}</strong></span>
+              </div>
             </div>
           )}
         </div>
-
-        {cartItems.length > 0 && (
-          <div className="drawer-footer">
-            <div className="drawer-subtotal-row">
-              <span>Estimated Subtotal:</span>
-              <strong>₹{subtotal.toLocaleString('en-IN')}</strong>
-            </div>
-            <div className="drawer-badge-row">
-              <span>✓ 0% Downpayment EMI Eligible</span>
-              <span>✓ Free Store Pickup in 30 Mins</span>
-            </div>
-            <button onClick={handleWhatsAppCheckout} className="btn btn-whatsapp-full">
-              💬 Order & Reserve via WhatsApp
-            </button>
-            <div className="drawer-footer-actions">
-              <button onClick={clearCart} className="clear-cart-link">Clear Cart</button>
-              <span className="call-store-note">Or Call Store: <strong>{STORE_PHONE}</strong></span>
-            </div>
-          </div>
-        )}
       </div>
-    </div>
     </ClientPortal>
   );
 }
@@ -568,7 +610,7 @@ export function AddToCartButton({ product }: { product?: Product }) {
       className={`btn ${added ? 'btn-success' : 'btn-outline'}`}
       style={{ padding: '14px 24px', fontWeight: 700 }}
     >
-      {added ? '✓ Added to Cart!' : '+ Add to Cart'}
+      {added ? 'Added to Shortlist ✓' : '+ Save to Shortlist'}
     </button>
   );
 }
@@ -614,8 +656,8 @@ export function MiniAddToCartButton({ product }: { product?: Product }) {
     <button
       onClick={handleAdd}
       className={`mini-cart-btn ${added ? 'added' : ''}`}
-      title={added ? 'Added!' : 'Add to cart'}
-      aria-label="Add to cart"
+      title={added ? 'Saved to shortlist' : 'Save to shortlist'}
+      aria-label="Save to shortlist"
     >
       {added ? '✓' : '+'}
     </button>
@@ -627,18 +669,18 @@ export function MiniAddToCartButton({ product }: { product?: Product }) {
 // ==========================================
 export function ProductActions({ product }: { product: Product }) {
   const handleWhatsAppBooking = () => {
-    const text = `Hi SR Communication, I want to buy *${product.name}* (${product.formattedPrice}) at your Shalimar Garden store.\nPlease confirm stock availability and 0% EMI details.`;
+    const text = `Hi SR Communication, I'm interested in *${product.name}* (${product.formattedPrice}) at your Shalimar Garden store.\nCould you confirm sealed stock and today's 0% EMI details?`;
     window.open(`https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank');
   };
 
   return (
     <div className="product-actions-group">
       <button onClick={handleWhatsAppBooking} className="btn btn-whatsapp-action">
-        💬 Buy / Inquire on WhatsApp
+        <IconWhatsApp size={18} /> Ask Stock &amp; Price on WhatsApp
       </button>
       <AddToCartButton product={product} />
-      <a href={`tel:${STORE_PHONE}`} className="btn btn-phone-action" title="Call Store">
-        📞 Call Store
+      <a href={`tel:${STORE_PHONE}`} className="btn btn-phone-action" title="Call Showroom">
+        <IconPhone size={17} /> Call Desk
       </a>
     </div>
   );
@@ -676,17 +718,14 @@ export function ProductGalleryViewer({ product }: { product: Product }) {
 
   return (
     <div className="product-gallery-viewer">
-      {/* Main Interactive Stage */}
       <div className="gallery-main-stage">
         {product.badge && (
           <span className={`badge-pill badge-${product.badge.toLowerCase().replace(/\s+/g, '-')}`}>
-            {product.badge}
+            {BADGE_LABELS[product.badge] || product.badge}
           </span>
         )}
 
-        {/* Current Angle Label */}
         <div className="gallery-angle-tag">
-          <span className="angle-icon">📐</span>
           <span>{getAngleLabel(activeIndex)}</span>
           {images.length > 1 && (
             <span className="angle-counter">
@@ -695,15 +734,14 @@ export function ProductGalleryViewer({ product }: { product: Product }) {
           )}
         </div>
 
-        {/* Zoom Button */}
         <button
           type="button"
           onClick={() => setIsLightboxOpen(true)}
           className="gallery-zoom-pill"
-          title="Zoom to inspect high-res finish"
+          title="Inspect full-size photo"
           aria-label="Inspect Full Image"
         >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             <line x1="11" y1="8" x2="11" y2="14"></line>
@@ -712,7 +750,6 @@ export function ProductGalleryViewer({ product }: { product: Product }) {
           <span>Zoom</span>
         </button>
 
-        {/* Main Image */}
         <div className="gallery-active-image-wrap" onClick={() => setIsLightboxOpen(true)}>
           <Image
             key={images[activeIndex]}
@@ -725,7 +762,6 @@ export function ProductGalleryViewer({ product }: { product: Product }) {
           />
         </div>
 
-        {/* Next / Previous Arrows */}
         {images.length > 1 && (
           <>
             <button
@@ -750,7 +786,6 @@ export function ProductGalleryViewer({ product }: { product: Product }) {
         )}
       </div>
 
-      {/* Multi-Angle Thumbnails Track */}
       {images.length > 1 ? (
         <div className="gallery-thumbnails-row">
           {images.map((imgUrl, idx) => (
@@ -777,11 +812,10 @@ export function ProductGalleryViewer({ product }: { product: Product }) {
       ) : (
         <div className="gallery-single-notice">
           <span className="notice-dot"></span>
-          <span>Official 360° physical inspection available at Shalimar Garden store</span>
+          <span>Live demo unit ready to hold and test at our Shalimar Garden counter</span>
         </div>
       )}
 
-      {/* Lightbox Modal */}
       {isLightboxOpen && (
         <ClientPortal>
           <div className="gallery-lightbox-overlay" onClick={() => setIsLightboxOpen(false)}>
@@ -852,10 +886,10 @@ export function ProductEmiWidget({ price, productName }: { price: number; produc
   return (
     <div className="product-emi-calculator-card">
       <div className="emi-card-title-row">
-        <h4>💳 0% Interest EMI Scheme</h4>
-        <span className="zero-down-badge">0% Downpayment</span>
+        <h4><IconCreditCard size={18} /> 0% Interest EMI Option</h4>
+        <span className="zero-down-badge">₹0 Downpayment Eligible</span>
       </div>
-      <p className="emi-subtitle">Bajaj Finserv • IDFC First Bank • HDFC Bank • ICICI Bank</p>
+      <p className="emi-subtitle">Bajaj Finserv · IDFC First Bank · HDFC Bank · ICICI Bank</p>
 
       <div className="tenure-selector-row">
         {[3, 6, 9, 12].map((m) => (
@@ -871,25 +905,103 @@ export function ProductEmiWidget({ price, productName }: { price: number; produc
 
       <div className="emi-result-display">
         <div className="emi-amount-wrap">
-          <span className="emi-amount-label">Monthly EMI:</span>
-          <span className="emi-amount-val">₹{emiPerMonth.toLocaleString('en-IN')}/month</span>
+          <span className="emi-amount-label">Monthly Installment:</span>
+          <span className="emi-amount-val">₹{emiPerMonth.toLocaleString('en-IN')}/mo</span>
         </div>
         <div className="emi-terms-wrap">
-          <span>Downpayment: <strong>₹0</strong></span>
-          <span>Interest: <strong>0%</strong></span>
+          <span>Upfront: <strong>₹0</strong></span>
+          <span>Extra Interest: <strong>0%</strong></span>
         </div>
       </div>
 
       <button
         onClick={() => {
-          const msg = `Hi SR Communication, I want to check my 0% EMI eligibility for *${productName}* (₹${emiPerMonth}/mo for ${tenure} months) at Shalimar Garden store.`;
+          const msg = `Hi SR Communication, I want to check 0% EMI eligibility for *${productName}* (around ₹${emiPerMonth.toLocaleString('en-IN')}/mo for ${tenure} months) at your Shalimar Garden store.`;
           window.open(`https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank');
         }}
         className="btn btn-emi-inquire"
       >
-        Check EMI Eligibility on WhatsApp →
+        Confirm EMI Plan on WhatsApp →
       </button>
     </div>
+  );
+}
+
+// ==========================================
+// 6.5. INTERACTIVE DEPARTMENTS & BRAND RIBBON
+// ==========================================
+export function DepartmentAndBrandSection() {
+  return (
+    <>
+      <section className="categories-strip-section" id="categories">
+        <div className="container">
+          <div className="section-head-split">
+            <div>
+              <span className="section-eyebrow">What We Keep in Stock</span>
+              <h2 className="section-heading-revamped">Browse by Department</h2>
+            </div>
+            <p className="section-head-aside">
+              Pick a section below to jump straight to those models in our live showroom list.
+            </p>
+          </div>
+
+          <div className="categories-slider-grid">
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => triggerCatalogFilter(cat.filterValue, 'All')}
+                className="category-tile-card"
+              >
+                <div className="cat-tile-header">
+                  <span className="cat-count-pill">{cat.itemCount}</span>
+                  {cat.badge && <span className="cat-tile-badge">{cat.badge}</span>}
+                </div>
+                <div className="cat-tile-img">
+                  <Image
+                    src={cat.imgUrl}
+                    alt={cat.title}
+                    fill
+                    style={{ objectFit: 'contain', padding: '12px' }}
+                    sizes="(max-width: 768px) 50vw, 20vw"
+                  />
+                </div>
+                <div className="cat-tile-info">
+                  <h3>{cat.title}</h3>
+                  <p>{cat.desc}</p>
+                  <span className="cat-explore-link">
+                    Filter {cat.title}
+                    <IconArrowRight size={14} />
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="brand-strip-section" aria-label="Authorized Brands">
+        <div className="container">
+          <div className="brand-pills-row">
+            <span className="brand-strip-title">Authorized Stock:</span>
+            <div className="brand-pills-container">
+              {BRANDS.map((b) => (
+                <button
+                  type="button"
+                  key={b.name}
+                  onClick={() => triggerCatalogFilter('All', b.name)}
+                  className="brand-pill-badge"
+                  title={`Show ${b.name} models`}
+                >
+                  <span className="brand-monogram">{b.short}</span>
+                  <span className="brand-name-text">{b.name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
 
@@ -901,7 +1013,22 @@ export function CatalogSection({ initialProducts }: { initialProducts: Product[]
   const [activeBrand, setActiveBrand] = useState('All');
   const [priceRange, setPriceRange] = useState('All');
   const [sortBy, setSortBy] = useState('featured');
+  const [showAll, setShowAll] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const customEvent = e as CustomEvent<{ category?: string; brand?: string }>;
+      if (customEvent.detail) {
+        setActiveCategory(customEvent.detail.category || 'All');
+        setActiveBrand(customEvent.detail.brand || 'All');
+        setPriceRange('All');
+        setShowAll(true);
+      }
+    };
+    window.addEventListener('sr-filter-catalog', handler);
+    return () => window.removeEventListener('sr-filter-catalog', handler);
+  }, []);
 
   const brands = useMemo(() => {
     const set = new Set<string>();
@@ -932,44 +1059,51 @@ export function CatalogSection({ initialProducts }: { initialProducts: Product[]
         if (sortBy === 'price-low') return a.price - b.price;
         if (sortBy === 'price-high') return b.price - a.price;
         if (sortBy === 'rating') return (b.rating || 0) - (a.rating || 0);
-        return 0; // featured/default
+        return 0;
       });
   }, [initialProducts, activeCategory, activeBrand, priceRange, sortBy]);
+
+  const isDefaultUnfiltered =
+    activeCategory === 'All' && activeBrand === 'All' && priceRange === 'All' && sortBy === 'featured';
+
+  const visibleProducts = isDefaultUnfiltered && !showAll
+    ? filteredProducts.slice(0, 12)
+    : filteredProducts;
 
   return (
     <section className="catalog-revamp-section" id="catalog">
       <div className="container">
-        {/* Section Header */}
         <div className="catalog-header-wrap">
           <div className="catalog-title-group">
-            <span className="section-eyebrow">EXPLORE LIVE INVENTORY</span>
-            <h2 className="section-heading-revamped">Featured Devices & Accessories</h2>
+            <span className="section-eyebrow">Current Storefront Inventory</span>
+            <h2 className="section-heading-revamped">Devices Ready at the Counter</h2>
             <p className="section-sub-desc">
-              All models in stock with genuine manufacturer warranty and 0% downpayment finance options in Shalimar Garden.
+              Every device comes sealed with a proper GST tax invoice, nationwide brand warranty, and same-day 0% EMI in Shalimar Garden.
             </p>
           </div>
 
-          {/* Sort Dropdown */}
           <div className="catalog-sort-box">
             <label htmlFor="sort-select">Sort by:</label>
             <select
               id="sort-select"
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
+              onChange={(e) => {
+                setSortBy(e.target.value);
+                setShowAll(true);
+              }}
               className="catalog-sort-select"
             >
-              <option value="featured">Featured / Best Sellers</option>
+              <option value="featured">Showroom Favorites</option>
               <option value="price-low">Price: Low to High</option>
               <option value="price-high">Price: High to Low</option>
-              <option value="rating">Highest Rated</option>
+              <option value="rating">Customer Rating</option>
             </select>
           </div>
         </div>
 
-        {/* 1. Category Tabs */}
         <div className="catalog-category-tabs">
           {[
-            { label: 'All Products', value: 'All' },
+            { label: 'All Stock', value: 'All' },
             { label: 'Smartphones', value: 'Smartphones' },
             { label: 'Earbuds & Audio', value: 'Earbuds' },
             { label: 'Smartwatches', value: 'Smartwatches' },
@@ -981,6 +1115,7 @@ export function CatalogSection({ initialProducts }: { initialProducts: Product[]
               onClick={() => {
                 setActiveCategory(cat.value);
                 setActiveBrand('All');
+                setShowAll(cat.value !== 'All');
               }}
               className={`cat-tab-btn ${activeCategory === cat.value ? 'active' : ''}`}
             >
@@ -989,7 +1124,6 @@ export function CatalogSection({ initialProducts }: { initialProducts: Product[]
           ))}
         </div>
 
-        {/* 2. Brand & Price Filter Chips */}
         <div className="catalog-filters-bar">
           <div className="filter-group-brands">
             <span className="filter-label">Brand:</span>
@@ -997,7 +1131,10 @@ export function CatalogSection({ initialProducts }: { initialProducts: Product[]
               {brands.map((b) => (
                 <button
                   key={b}
-                  onClick={() => setActiveBrand(b)}
+                  onClick={() => {
+                    setActiveBrand(b);
+                    if (b !== 'All') setShowAll(true);
+                  }}
                   className={`brand-chip ${activeBrand === b ? 'active' : ''}`}
                 >
                   {b}
@@ -1010,15 +1147,18 @@ export function CatalogSection({ initialProducts }: { initialProducts: Product[]
             <span className="filter-label">Budget:</span>
             <div className="price-chips-row">
               {[
-                { label: 'All', value: 'All' },
+                { label: 'All Budgets', value: 'All' },
                 { label: 'Under ₹25k', value: 'under25k' },
-                { label: '₹25k - ₹50k', value: '25k-50k' },
-                { label: '₹50k - ₹1L', value: '50k-100k' },
+                { label: '₹25k – ₹50k', value: '25k-50k' },
+                { label: '₹50k – ₹1L', value: '50k-100k' },
                 { label: '₹1L+ Flagships', value: 'above100k' }
               ].map((p) => (
                 <button
                   key={p.value}
-                  onClick={() => setPriceRange(p.value)}
+                  onClick={() => {
+                    setPriceRange(p.value);
+                    if (p.value !== 'All') setShowAll(true);
+                  }}
                   className={`price-chip ${priceRange === p.value ? 'active' : ''}`}
                 >
                   {p.label}
@@ -1028,51 +1168,49 @@ export function CatalogSection({ initialProducts }: { initialProducts: Product[]
           </div>
         </div>
 
-        {/* Count Indicator */}
         <div className="catalog-count-row">
-          <span>Showing <strong>{filteredProducts.length}</strong> verified devices</span>
+          <span>
+            Showing <strong>{visibleProducts.length}</strong> of <strong>{filteredProducts.length}</strong> stocked items
+          </span>
           {(activeCategory !== 'All' || activeBrand !== 'All' || priceRange !== 'All') && (
             <button
               onClick={() => {
                 setActiveCategory('All');
                 setActiveBrand('All');
                 setPriceRange('All');
+                setShowAll(false);
               }}
               className="reset-filters-btn"
             >
-              Reset Filters ✕
+              Clear filters
             </button>
           )}
         </div>
 
-        {/* Products Grid */}
         <div className="modern-product-grid">
-          {filteredProducts.map((product) => (
+          {visibleProducts.map((product) => (
             <div className="modern-product-card" key={product.id}>
-              {/* Badge */}
               {product.badge && (
                 <span className={`card-badge badge-${product.badge.toLowerCase().replace(/\s+/g, '-')}`}>
-                  {product.badge}
+                  {BADGE_LABELS[product.badge] || product.badge}
                 </span>
               )}
 
-              {/* Quick View Button overlay */}
               <button
                 onClick={() => setQuickViewProduct(product)}
                 className="quick-view-trigger"
-                title="Quick View Specs"
+                title="Quick look at specs"
               >
-                👁 Quick View
+                <IconEye size={13} /> Quick look
               </button>
 
-              {/* Clickable Image & Title */}
               <Link href={`/product/${product.slug}`} className="card-top-link">
                 <div className="card-img-holder">
                   <Image
                     src={product.image}
                     alt={product.name}
                     fill
-                    style={{ objectFit: 'contain' }}
+                    style={{ objectFit: 'contain', padding: '10px' }}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                   />
                 </div>
@@ -1080,20 +1218,15 @@ export function CatalogSection({ initialProducts }: { initialProducts: Product[]
                 <h3 className="card-prod-title">{product.name}</h3>
               </Link>
 
-              {/* Key Specs Pills */}
-              <div className="card-specs-chips">
-                {product.specs.processor && (
-                  <span className="spec-chip chip-cpu">{product.specs.processor.split('(')[0].trim()}</span>
-                )}
-                {product.specs.camera && (
-                  <span className="spec-chip chip-cam">{product.specs.camera.split('+')[0].trim()}</span>
-                )}
-                {product.specs.battery && (
-                  <span className="spec-chip chip-battery">{product.specs.battery.split(',')[0].trim()}</span>
+              <div className="card-specs-summary">
+                {product.specs.processor && <span>{product.specs.processor.split('(')[0].trim()}</span>}
+                {product.specs.processor && product.specs.camera && <span> · </span>}
+                {product.specs.camera && <span>{product.specs.camera.split('+')[0].trim()}</span>}
+                {!product.specs.processor && !product.specs.camera && product.specs.battery && (
+                  <span>{product.specs.battery.split(',')[0].trim()}</span>
                 )}
               </div>
 
-              {/* Price & EMI */}
               <div className="card-pricing-block">
                 <div className="card-prices-row">
                   <span className="card-price-main">{product.formattedPrice}</span>
@@ -1102,20 +1235,19 @@ export function CatalogSection({ initialProducts }: { initialProducts: Product[]
                   )}
                 </div>
                 <div className="card-emi-tag">
-                  <span>0% EMI: <strong>{product.emiStartsAt}</strong></span>
+                  <span>0% EMI from <strong>{product.emiStartsAt}</strong></span>
                 </div>
               </div>
 
-              {/* Card Footer Buttons */}
               <div className="card-action-btns">
                 <a
-                  href={`https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(`Hi SR Communication, is *${product.name}* (${product.formattedPrice}) available in stock at your Shalimar Garden store?`)}`}
+                  href={`https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(`Hi SR Communication, is ${product.name} (${product.formattedPrice}) ready in sealed stock at your Shalimar Garden showroom?`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="card-wa-btn"
-                  title="Inquire on WhatsApp"
+                  title="Ask counter price on WhatsApp"
                 >
-                  💬 Inquire
+                  <IconWhatsApp size={15} /> Ask Counter
                 </a>
                 <MiniAddToCartButton product={product} />
               </div>
@@ -1123,13 +1255,39 @@ export function CatalogSection({ initialProducts }: { initialProducts: Product[]
           ))}
         </div>
 
+        {/* Clean Expand / Collapse Bar so Homepage breathes nicely */}
+        {isDefaultUnfiltered && filteredProducts.length > 12 && (
+          <div className="catalog-expand-bar">
+            <div className="expand-bar-copy">
+              <strong>Looking for another model or budget?</strong>
+              <span>
+                {showAll
+                  ? `Showing all ${filteredProducts.length} products currently available at our counter.`
+                  : `Showing 12 popular picks out of ${filteredProducts.length} devices stocked in Shalimar Garden.`}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setShowAll((prev) => !prev);
+                if (showAll) {
+                  document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
+                }
+              }}
+              className="btn btn-outline"
+            >
+              {showAll ? 'Show Fewer (12)' : `See All ${filteredProducts.length} Devices in Stock`}
+            </button>
+          </div>
+        )}
+
         {/* Quick View Modal */}
         {quickViewProduct && (
           <ClientPortal>
             <div className="modal-backdrop" onClick={() => setQuickViewProduct(null)}>
               <div className="quick-view-modal" onClick={(e) => e.stopPropagation()}>
-                <button className="modal-close-icon" onClick={() => setQuickViewProduct(null)}>✕</button>
-                
+                <button className="modal-close-icon" onClick={() => setQuickViewProduct(null)} aria-label="Close">✕</button>
+
                 <div className="quick-view-grid">
                   <div className="quick-view-img-wrap">
                     <Image
@@ -1162,19 +1320,19 @@ export function CatalogSection({ initialProducts }: { initialProducts: Product[]
 
                     <div className="quick-view-actions">
                       <a
-                        href={`https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(`Hi SR Communication, I'm interested in buying *${quickViewProduct.name}* (${quickViewProduct.formattedPrice}).`)}`}
+                        href={`https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(`Hi SR Communication, I'd like to ask about ${quickViewProduct.name} (${quickViewProduct.formattedPrice}) at your Shalimar Garden store.`)}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="btn btn-whatsapp-action"
                       >
-                        💬 Order on WhatsApp
+                        <IconWhatsApp size={17} /> Ask on WhatsApp
                       </a>
                       <Link
                         href={`/product/${quickViewProduct.slug}`}
                         className="btn btn-outline"
                         onClick={() => setQuickViewProduct(null)}
                       >
-                        View Full Details →
+                        Full Specs &amp; EMI →
                       </Link>
                     </div>
                   </div>
@@ -1192,48 +1350,44 @@ export function CatalogSection({ initialProducts }: { initialProducts: Product[]
 // 8. INTERACTIVE 0% EMI CALCULATOR (HOME)
 // ==========================================
 const EMI_PRESET_PHONES = [
-  { name: "iPhone 18 Pro Max", price: 164900, brand: "Apple", badge: "Flagship" },
-  { name: "iPhone 18 Pro", price: 139900, brand: "Apple", badge: "New" },
-  { name: "Galaxy S26 Ultra", price: 134999, brand: "Samsung", badge: "Hot" },
-  { name: "iPhone 17 Pro Max", price: 149900, brand: "Apple", badge: "Popular" },
-  { name: "iPhone 16", price: 69900, brand: "Apple", badge: "Value" },
-  { name: "Vivo V40 Pro", price: 49999, brand: "Vivo", badge: "Camera" },
-  { name: "OnePlus 13", price: 64999, brand: "OnePlus", badge: "Speed" },
-  { name: "Budget Flagship", price: 19999, brand: "Smart Choice", badge: "Affordable" },
+  { name: "iPhone 18 Pro Max", price: 164900, brand: "Apple", badge: "New" },
+  { name: "iPhone 18 Pro", price: 139900, brand: "Apple", badge: "Popular" },
+  { name: "Galaxy S26 Ultra", price: 134999, brand: "Samsung", badge: "Flagship" },
+  { name: "iPhone 17 Pro Max", price: 149900, brand: "Apple" },
+  { name: "iPhone 16", price: 69900, brand: "Apple" },
+  { name: "Vivo V40 Pro", price: 49999, brand: "Vivo" },
+  { name: "OnePlus 13", price: 64999, brand: "OnePlus" },
+  { name: "Budget Pick", price: 19999, brand: "Smart Choice" },
 ];
 
 const EMI_BANK_PARTNERS = [
   {
     id: "bajaj",
     name: "Bajaj Finserv",
-    icon: "💳",
-    scheme: "8/0 & 10/2 Scheme",
-    highlight: "Zero Downpayment Available",
-    details: "Instant paperless approval via Bajaj EMI Card or Aadhaar OTP in 10 minutes.",
+    scheme: "8/0 & 10/2 Counter Scheme",
+    highlight: "₹0 Downpayment Eligible",
+    details: "Quick paperless approval via Bajaj EMI Card or Aadhaar OTP right at our finance desk in about 10–15 minutes.",
   },
   {
     id: "idfc",
     name: "IDFC First Bank",
-    icon: "🏛️",
-    scheme: "Easy Buy 0% EMI",
+    scheme: "Easy Buy 0% Plan",
     highlight: "Aadhaar + PAN Biometric",
-    details: "Paperless digital approval in showroom. No salary slip needed for purchases up to ₹1,00,000.",
+    details: "Paperless biometric approval in store. Usually no salary slip needed for phones up to ₹1,00,000.",
   },
   {
     id: "hdfc",
-    name: "HDFC Bank / Cards",
-    icon: "🏦",
-    scheme: "Credit/Debit Card No-Cost",
-    highlight: "Instant OTP Based",
-    details: "Pre-approved No-Cost EMI for HDFC credit and debit cards with reward points intact.",
+    name: "HDFC Bank Cards",
+    scheme: "Card No-Cost EMI",
+    highlight: "Instant OTP Verification",
+    details: "Works with eligible HDFC Credit & Debit cards directly on our Pine Labs / Paytm swipe terminal.",
   },
   {
     id: "tvs",
-    name: "TVS Credit / Home",
-    icon: "🏢",
-    scheme: "First-Time Buyer Scheme",
-    highlight: "No CIBIL Score Needed",
-    details: "Designed for first-time smartphone buyers and students establishing credit records.",
+    name: "TVS Credit",
+    scheme: "First-Time Buyer Plan",
+    highlight: "No Past Credit History Needed",
+    details: "Helpful for first-time smartphone finance buyers and young working professionals starting a credit profile.",
   },
 ];
 
@@ -1272,36 +1426,34 @@ export function EmiCalculator() {
   const downpaymentAmount = Math.round((devicePrice * downpaymentPercent) / 100);
   const loanAmount = Math.max(0, devicePrice - downpaymentAmount);
   const monthlyEmi = tenureMonths > 0 ? Math.round(loanAmount / tenureMonths) : 0;
-  // Realistic market interest saved compared to standard 14% p.a. credit card finance
-  const marketInterestSaved = Math.round((loanAmount * 0.14 * (tenureMonths / 12)));
-  const totalPayable = downpaymentAmount + (monthlyEmi * tenureMonths);
+  const marketInterestSaved = Math.round(loanAmount * 0.14 * (tenureMonths / 12));
+  const totalPayable = downpaymentAmount + monthlyEmi * tenureMonths;
 
-  const waMessage = `Hi SR Communication! I used your 0% EMI Calculator on the website and want to check my eligibility:
+  const waMessage = `Hi SR Communication, I worked out an EMI plan on your site and wanted to check if I qualify:
 
-📱 Device Value: ₹${devicePrice.toLocaleString('en-IN')}${selectedPreset ? ` (${selectedPreset})` : ''}
-🏦 Financing Partner: ${activeBank.name} (${activeBank.scheme})
-💰 Downpayment: ₹${downpaymentAmount.toLocaleString('en-IN')} (${downpaymentPercent}%)
-📅 Loan Tenure: ${tenureMonths} Months
-⚡ Estimated Monthly EMI: ₹${monthlyEmi.toLocaleString('en-IN')}/month
-🎉 Normal Market Interest Saved: ₹${marketInterestSaved.toLocaleString('en-IN')} (0% No-Cost EMI)
+Model / Budget: ₹${devicePrice.toLocaleString('en-IN')}${selectedPreset ? ` (${selectedPreset})` : ''}
+Partner: ${activeBank.name} (${activeBank.scheme})
+Upfront Downpayment: ₹${downpaymentAmount.toLocaleString('en-IN')} (${downpaymentPercent}%)
+Tenure: ${tenureMonths} Months
+Estimated Monthly EMI: ₹${monthlyEmi.toLocaleString('en-IN')}/mo
+Estimated Interest Saved vs 14% APR: ₹${marketInterestSaved.toLocaleString('en-IN')}
 
-Can I get spot approval and pick this up today at your Shalimar Garden showroom?`;
+Could I get this approved today at your Shalimar Garden store?`;
 
   return (
     <section className="emi-calculator-section" id="emi-calculator">
       <div className="container">
-        {/* Section Header */}
         <div className="emi-section-header">
-          <span className="section-eyebrow">⚡ 15-MINUTE SHOWROOM PAPERLESS APPROVAL</span>
-          <h2 className="calc-title">0% Interest Downpayment &amp; EMI Calculator</h2>
+          <span className="section-eyebrow">Showroom Finance Desk · Approved in ~15 Mins</span>
+          <h2 className="calc-title">Work Out Your Monthly EMI Before You Visit</h2>
           <p className="calc-desc">
-            Upgrade to your dream flagship with zero financial burden. We partner with Bajaj Finserv, IDFC First Bank, HDFC, and TVS Credit for on-spot, zero-downpayment approvals at our Shalimar Garden showroom.
+            No guesswork at the counter. Check real zero-downpayment numbers across Bajaj Finserv, IDFC First Bank, HDFC Cards, and TVS Credit right here.
           </p>
         </div>
 
         {/* Quick Presets Bar */}
         <div className="emi-presets-bar">
-          <span className="emi-presets-label">Quick Flagship Presets:</span>
+          <span className="emi-presets-label">Popular Models:</span>
           <div className="emi-presets-scroll">
             {EMI_PRESET_PHONES.map((p) => {
               const isSelected = selectedPreset === p.name || devicePrice === p.price;
@@ -1314,21 +1466,17 @@ Can I get spot approval and pick this up today at your Shalimar Garden showroom?
                 >
                   <span className="preset-name">{p.name}</span>
                   <span className="preset-price">₹{p.price.toLocaleString('en-IN')}</span>
-                  {p.badge && <span className="preset-badge">{p.badge}</span>}
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Main Calculator Grid */}
         <div className="emi-calc-wrapper emi-calc-wrapper-v2">
-          {/* Left Column: Interactive Controls */}
           <div className="emi-calc-left">
-            {/* 1. Device Value Dual Input (Slider + Direct Input) */}
             <div className="calc-control-group">
               <div className="calc-slider-header">
-                <label htmlFor="device-price-input">Device Price (MRP / Offer Price):</label>
+                <label htmlFor="device-price-input">Phone Price / Budget (₹):</label>
                 <div className="calc-price-input-wrap">
                   <span className="currency-prefix">₹</span>
                   <input
@@ -1358,9 +1506,8 @@ Can I get spot approval and pick this up today at your Shalimar Garden showroom?
               </div>
             </div>
 
-            {/* 2. Bank Scheme Tabs */}
             <div className="calc-control-group">
-              <label>Select Financing Partner:</label>
+              <label>Choose Finance Partner Desk:</label>
               <div className="calc-bank-tabs-grid">
                 {EMI_BANK_PARTNERS.map((bank) => {
                   const isSelected = selectedBankId === bank.id;
@@ -1372,7 +1519,7 @@ Can I get spot approval and pick this up today at your Shalimar Garden showroom?
                       className={`calc-bank-tab-card ${isSelected ? 'active' : ''}`}
                     >
                       <div className="bank-tab-top">
-                        <span className="bank-tab-icon">{bank.icon}</span>
+                        <span className="bank-tab-icon"><IconBank size={16} /></span>
                         <strong className="bank-tab-name">{bank.name}</strong>
                       </div>
                       <span className="bank-tab-scheme">{bank.scheme}</span>
@@ -1382,21 +1529,20 @@ Can I get spot approval and pick this up today at your Shalimar Garden showroom?
                 })}
               </div>
               <div className="active-bank-info-note">
-                ℹ️ <strong>{activeBank.name}:</strong> {activeBank.details}
+                <strong>{activeBank.name}:</strong> {activeBank.details}
               </div>
             </div>
 
-            {/* 3. Downpayment Selection */}
             <div className="calc-control-group">
               <div className="calc-group-title-row">
-                <label>Select Downpayment (Paid on spot):</label>
+                <label>Downpayment Paid Today at Counter:</label>
                 <span className="dp-calculated-tag">
-                  {downpaymentPercent === 0 ? "₹0 Upfront (Zero Down)" : `₹${downpaymentAmount.toLocaleString('en-IN')}`}
+                  {downpaymentPercent === 0 ? "₹0 Upfront" : `₹${downpaymentAmount.toLocaleString('en-IN')}`}
                 </span>
               </div>
               <div className="calc-btn-group">
                 {[
-                  { pct: 0, label: "0% Downpayment (Walk In, Walk Out)" },
+                  { pct: 0, label: "0% Downpayment" },
                   { pct: 15, label: "15% Down" },
                   { pct: 25, label: "25% Down" },
                   { pct: 33, label: "33% Down" },
@@ -1414,12 +1560,11 @@ Can I get spot approval and pick this up today at your Shalimar Garden showroom?
               </div>
             </div>
 
-            {/* 4. Tenure Duration */}
             <div className="calc-control-group">
-              <label>Select Loan Tenure:</label>
+              <label>Monthly Installment Tenure:</label>
               <div className="calc-btn-group">
                 {[3, 6, 8, 9, 10, 12, 18, 24].map((m) => {
-                  const approxPerMonth = tenureMonths > 0 ? Math.round(loanAmount / m) : 0;
+                  const approxPerMonth = m > 0 ? Math.round(loanAmount / m) : 0;
                   return (
                     <button
                       key={m}
@@ -1427,96 +1572,93 @@ Can I get spot approval and pick this up today at your Shalimar Garden showroom?
                       onClick={() => setTenureMonths(m)}
                       className={`calc-btn calc-tenure-btn ${tenureMonths === m ? 'active' : ''}`}
                     >
-                      <span className="tenure-months">{m} Months</span>
-                      <span className="tenure-preview-emi">~₹{approxPerMonth.toLocaleString('en-IN')}/mo</span>
+                      <span className="tenure-months">{m} Mo</span>
+                      <span className="tenure-preview-emi">~₹{approxPerMonth.toLocaleString('en-IN')}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* Required Documents Checklist */}
             <div className="emi-doc-checklist-box">
-              <h4 className="checklist-heading">📄 Instant Approval Document Checklist (Showroom):</h4>
+              <h4 className="checklist-heading">
+                <IconFileText size={16} /> What to Bring to the Counter:
+              </h4>
               <div className="checklist-items">
-                <span className="doc-pill">✓ Aadhaar Card (OTP linked)</span>
-                <span className="doc-pill">✓ PAN Card</span>
-                <span className="doc-pill">✓ NetBanking / Debit Card (for NACH)</span>
-                <span className="doc-pill">✓ 18+ Years Age</span>
+                <span className="doc-pill"><IconCheck size={13} /> Aadhaar (OTP phone handy)</span>
+                <span className="doc-pill"><IconCheck size={13} /> Original PAN Card</span>
+                <span className="doc-pill"><IconCheck size={13} /> Bank Debit Card / NetBanking</span>
+                <span className="doc-pill"><IconCheck size={13} /> Age 18+</span>
               </div>
             </div>
           </div>
 
-          {/* Right Column: Financial Summary Card */}
           <div className="emi-calc-right">
             <div className="emi-summary-card emi-summary-card-v2">
               <div className="emi-summary-top">
                 <div className="emi-bank-badge">
-                  <span className="bank-logo-icon">{activeBank.icon}</span>
+                  <span className="bank-logo-icon"><IconBank size={20} /></span>
                   <div>
-                    <span className="partner-verified-label">VERIFIED FINANCE PARTNER</span>
+                    <span className="partner-verified-label">SELECTED PARTNER</span>
                     <strong className="partner-active-title">{activeBank.name}</strong>
                   </div>
                 </div>
-                <span className="instant-badge">15-Min Spot Approval</span>
+                <span className="instant-badge">~15 Min Spot Check</span>
               </div>
 
-              {/* Big Monthly EMI Hero Callout */}
               <div className="monthly-emi-highlight monthly-emi-highlight-v2">
-                <span className="emi-result-label">YOUR ESTIMATED MONTHLY INSTALLMENT</span>
+                <span className="emi-result-label">Estimated Monthly Installment</span>
                 <div className="emi-big-number">
                   ₹{monthlyEmi.toLocaleString('en-IN')}
-                  <span className="per-m">/month</span>
+                  <span className="per-m">/mo</span>
                 </div>
                 <div className="zero-interest-pills-row">
-                  <span className="zero-interest-pill">0% Extra Interest Rate</span>
-                  <span className="zero-pf-pill">₹0 Hidden Charges</span>
+                  <span className="zero-interest-pill">0% Extra Interest</span>
+                  <span className="zero-pf-pill">Same Total as Cash Price</span>
                 </div>
               </div>
 
-              {/* Comprehensive Financial Transparency Breakdown */}
               <div className="emi-breakdown-details emi-breakdown-details-v2">
                 <div className="calc-data-row">
-                  <span className="data-row-label">Device Total Value:</span>
+                  <span className="data-row-label">Device Value</span>
                   <strong className="data-row-val">₹{devicePrice.toLocaleString('en-IN')}</strong>
                 </div>
 
                 <div className="calc-data-row">
-                  <span className="data-row-label">Spot Downpayment ({downpaymentPercent}%):</span>
+                  <span className="data-row-label">Paid Today ({downpaymentPercent}%)</span>
                   <strong className="data-row-val text-accent">
-                    {downpaymentAmount === 0 ? "₹0 (Zero Down)" : `₹${downpaymentAmount.toLocaleString('en-IN')}`}
+                    {downpaymentAmount === 0 ? "₹0 (Walk out today)" : `₹${downpaymentAmount.toLocaleString('en-IN')}`}
                   </strong>
                 </div>
 
                 <div className="calc-data-row">
-                  <span className="data-row-label">Financed Loan Principal:</span>
+                  <span className="data-row-label">Loan Financed</span>
                   <strong className="data-row-val">₹{loanAmount.toLocaleString('en-IN')}</strong>
                 </div>
 
                 <div className="calc-data-row">
-                  <span className="data-row-label">Tenure Duration:</span>
-                  <strong className="data-row-val">{tenureMonths} Monthly Installments</strong>
+                  <span className="data-row-label">Installments</span>
+                  <strong className="data-row-val">{tenureMonths} Monthly Payments</strong>
                 </div>
 
                 <div className="calc-data-row">
-                  <span className="data-row-label">Bank Interest Rate:</span>
-                  <strong className="data-row-val text-green">0% (Subvented by Brand)</strong>
+                  <span className="data-row-label">Interest Charged</span>
+                  <strong className="data-row-val text-green">0% (Brand Subvented)</strong>
                 </div>
 
                 <div className="calc-data-row highlight-savings-row">
-                  <span className="data-row-label">Standard Credit Interest Saved:</span>
+                  <span className="data-row-label">Typical Interest Saved (vs 14% p.a.)</span>
                   <strong className="data-row-val text-highlight-savings">
-                    ₹{marketInterestSaved.toLocaleString('en-IN')} SAVED
+                    ₹{marketInterestSaved.toLocaleString('en-IN')} saved
                   </strong>
                 </div>
 
                 <div className="calc-data-row net-total-row">
-                  <span className="data-row-label">Total Amount Payable:</span>
+                  <span className="data-row-label">Total Paid Over {tenureMonths} Months</span>
                   <strong className="data-row-val">₹{totalPayable.toLocaleString('en-IN')}</strong>
                 </div>
               </div>
 
-              {/* Action Buttons */}
               <div className="emi-action-buttons">
                 <a
                   href={`https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(waMessage)}`}
@@ -1524,21 +1666,21 @@ Can I get spot approval and pick this up today at your Shalimar Garden showroom?
                   rel="noopener noreferrer"
                   className="btn btn-whatsapp-full btn-emi-whatsapp"
                 >
-                  <span className="wa-icon-glow">💬</span> Apply for 0% EMI on WhatsApp →
+                  <IconWhatsApp size={18} /> Check My 0% EMI Eligibility on WhatsApp
                 </a>
 
                 <div className="emi-secondary-links">
                   <a href={`tel:${STORE_PHONE}`} className="btn-call-desk">
-                    📞 Call Finance Desk (+91 97174 59671)
+                    <IconPhone size={14} /> Call Finance Desk (+91 97174 59671)
                   </a>
                   <Link href="/store" className="btn-visit-showroom-link">
-                    📍 Visit Showroom Directions →
+                    <IconMapPin size={14} /> Store Map →
                   </Link>
                 </div>
               </div>
 
               <p className="emi-disclaimer">
-                *0% EMI schemes are powered by Bajaj Finserv, IDFC First Bank, and HDFC Bank. Approvals and eligibility depend on customer bank verification. Walk into SR Communication at Shalimar Garden Ext-2 for 15-minute biometric spot disbursal.
+                *Subject to partner KYC &amp; bank approval at the counter. Stop by SR Communication in Shalimar Garden Ext-2 for a quick 15-minute eligibility check.
               </p>
             </div>
           </div>
@@ -1559,10 +1701,9 @@ export function HeroShowcaseSwitcher() {
       shortLabel: "iPhone 18",
       price: "₹1,64,900",
       emi: "₹13,742/mo",
-      tagline: "Apple A20 Pro (2nm) • Under-Display Face ID • 10x Periscope",
+      tagline: "A20 Pro (2nm) · Under-Display Face ID · 10x Periscope",
       image: "/products/apple-iphone-18-pro-max-v2.png",
       slug: "apple-iphone-18-pro-max",
-      color: "Space Titanium"
     },
     {
       name: "Galaxy S27 Ultra 5G",
@@ -1570,10 +1711,9 @@ export function HeroShowcaseSwitcher() {
       shortLabel: "Galaxy S27",
       price: "₹1,54,999",
       emi: "₹12,917/mo",
-      tagline: "Snapdragon 8 Gen 6 • 300MP Space Zoom • Hologram AI",
+      tagline: "Snapdragon 8 Gen 6 · 300MP Zoom · Titanium Frame",
       image: "/products/samsung-galaxy-s27-ultra.jpg",
       slug: "samsung-galaxy-s27-ultra",
-      color: "Titanium Obsidian"
     },
     {
       name: "iPhone 17 Pro Max",
@@ -1581,10 +1721,9 @@ export function HeroShowcaseSwitcher() {
       shortLabel: "iPhone 17",
       price: "₹1,49,900",
       emi: "₹12,492/mo",
-      tagline: "Apple A19 Pro • All 48MP Triple Fusion • 12GB RAM",
+      tagline: "A19 Pro · Triple 48MP Fusion · 12GB RAM",
       image: "/products/apple-iphone-17-pro-max.png",
       slug: "apple-iphone-17-pro-max",
-      color: "Cosmic Orange"
     },
     {
       name: "Galaxy S26 Ultra 5G",
@@ -1592,10 +1731,9 @@ export function HeroShowcaseSwitcher() {
       shortLabel: "Galaxy S26",
       price: "₹1,39,999",
       emi: "₹11,667/mo",
-      tagline: "Snapdragon 8 Gen 5 • 200MP Gen 3 ISOCELL • S-Pen",
+      tagline: "Snapdragon 8 Gen 5 · 200MP ISOCELL · Built-in S-Pen",
       image: "/products/samsung-galaxy-s26-ultra-v2.png",
       slug: "samsung-galaxy-s26-ultra",
-      color: "Titanium Black"
     }
   ];
 
@@ -1617,14 +1755,9 @@ export function HeroShowcaseSwitcher() {
       </div>
 
       <div className="hero-visual-container">
-        <div className="hero-glow-layer"></div>
-        
         <div className="hero-floating-badge">
-          <span className="badge-sparkle">⚡</span>
-          <div>
-            <strong>0% DOWNPAYMENT</strong>
-            <span>EMI from {current.emi}</span>
-          </div>
+          <strong>0% DOWNPAYMENT</strong>
+          <span>From {current.emi}</span>
         </div>
 
         <div className="hero-phone-render">
@@ -1644,11 +1777,67 @@ export function HeroShowcaseSwitcher() {
           <div className="hero-caption-actions">
             <span className="hero-caption-price">{current.price}</span>
             <Link href={`/product/${current.slug}`} className="btn-hero-explore">
-              Explore Device →
+              See specs &amp; colors →
             </Link>
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+// ==========================================
+// 9.5. HOME COUNTER Q&A ACCORDION
+// ==========================================
+export function HomeFaqAccordion() {
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
+
+  const counterFaqs = [
+    {
+      q: "Where exactly in Shalimar Garden is SR Communication?",
+      a: "We are at Ug-1, S/14 Shalimar Garden Extension-2, Sahibabad, Ghaziabad (right near S.M. Mall and Shiva Chowk, about 5 minutes by e-rickshaw from Major Mohit Sharma Rajendra Nagar Metro Station). We stay open all 7 days from 10:00 AM to 9:30 PM."
+    },
+    {
+      q: "How does 0% downpayment EMI actually work at the shop?",
+      a: "Carry your Aadhaar Card (with mobile OTP working), PAN Card, and Debit Card or NetBanking. We run your check directly with Bajaj Finserv, IDFC First Bank, HDFC, or TVS Credit right at the counter — approval usually takes 10 to 15 minutes with zero hidden interest."
+    },
+    {
+      q: "Can I unbox my new phone myself before paying the full amount?",
+      a: "Always. Every Apple, Samsung, Vivo, OnePlus, and Nothing unit we keep is factory-sealed Indian stock. We inspect the box seal together at our glass counter, verify serial numbers, cut your official GST invoice, and help set it up right there."
+    },
+    {
+      q: "Do you transfer my WhatsApp chats and photos from my old phone?",
+      a: "Yes — at zero extra charge. Whether you're moving from an Android phone to an iPhone or vice versa, sit down for a cup of tea while our team moves your contacts, gallery, and WhatsApp history safely, and fits a complimentary screen guard and back cover."
+    },
+    {
+      q: "What condition does my old phone need to be in for exchange?",
+      a: "Bring whatever phone you are upgrading from. Even if the battery has aged or the back glass has scratches, we inspect it in 5 minutes at the counter and deduct a fair trade-in amount straight off your new phone bill or EMI downpayment."
+    }
+  ];
+
+  return (
+    <div className="home-faq-accordion-list">
+      {counterFaqs.map((item, idx) => {
+        const isOpen = openIndex === idx;
+        return (
+          <div key={idx} className={`home-faq-item ${isOpen ? 'open' : ''}`}>
+            <button
+              type="button"
+              className="home-faq-trigger"
+              onClick={() => setOpenIndex(isOpen ? null : idx)}
+              aria-expanded={isOpen}
+            >
+              <span>{item.q}</span>
+              <span className="home-faq-plus" aria-hidden="true">{isOpen ? '−' : '+'}</span>
+            </button>
+            {isOpen && (
+              <div className="home-faq-body">
+                <p>{item.a}</p>
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -1667,29 +1856,21 @@ export function NewsletterForm() {
   return (
     <div className="newsletter-box">
       {subscribed ? (
-        <div style={{ color: '#10b981', fontWeight: 600 }}>
-          ✓ Thank you! We will notify you of new smartphone launches & EMI schemes.
+        <div style={{ color: '#4ade80', fontWeight: 600, fontSize: '0.88rem' }}>
+          ✓ Noted! We&apos;ll share new flagship arrivals and festive price drops.
         </div>
       ) : (
-        <form onSubmit={handleSubmit} style={{ display: 'flex', gap: '8px' }}>
+        <form onSubmit={handleSubmit} className="footer-newsletter-form">
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="Enter your mobile or email"
+            placeholder="Your email or number"
             required
-            style={{
-              padding: '12px 16px',
-              borderRadius: '50px',
-              border: '1px solid rgba(255,255,255,0.2)',
-              background: 'rgba(255,255,255,0.08)',
-              color: 'white',
-              outline: 'none',
-              flex: 1
-            }}
+            className="footer-newsletter-input"
           />
-          <button type="submit" className="btn btn-primary" style={{ padding: '12px 20px', borderRadius: '50px' }}>
-            Get Deals
+          <button type="submit" className="btn btn-primary footer-newsletter-btn">
+            Notify Me
           </button>
         </form>
       )}
@@ -1712,13 +1893,13 @@ export function ContactForm() {
     e.preventDefault();
     if (!name || !phone) return;
 
-    const message = `🛍️ *VIP Showroom Inquiry - SR Communication Website:*\n\n` +
-      `• *Customer Name:* ${name}\n` +
-      `• *Mobile:* ${phone}\n` +
-      `• *Interested In:* ${device}\n` +
-      `• *Required Service:* ${service}\n` +
-      (notes ? `• *Customer Note:* ${notes}\n` : '') +
-      `\nPlease confirm current stock availability, best pricing, and available 0% EMI schemes at your Shalimar Garden showroom.`;
+    const message = `Hi SR Communication, here is my inquiry from your Contact page:\n\n` +
+      `• Name: ${name}\n` +
+      `• Phone: ${phone}\n` +
+      `• Looking For: ${device}\n` +
+      `• Help Needed: ${service}\n` +
+      (notes ? `• Note: ${notes}\n` : '') +
+      `\nPlease let me know stock status, today's showroom rate, and 0% EMI details.`;
 
     const url = `https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(message)}`;
     window.open(url, '_blank');
@@ -1728,19 +1909,19 @@ export function ContactForm() {
   return (
     <div className="contact-form-card">
       <div className="contact-form-header">
-        <span className="contact-form-tag">DIRECT SHOWROOM RESERVATION</span>
-        <h3 className="contact-form-title">Reserve a Device or Request a Callback</h3>
+        <span className="contact-form-tag">HOLD STOCK OR ASK FOR A RATE</span>
+        <h3 className="contact-form-title">Send a Quick Note to the Counter</h3>
         <p className="contact-form-sub">
-          Fill in your details below. Our showroom desk in Shalimar Garden will verify stock and prepare your 0% EMI quote immediately.
+          Tell us which phone or storage variant you have in mind. Your message opens straight in WhatsApp with our Shalimar Garden counter.
         </p>
       </div>
 
       {submitted ? (
         <div className="contact-success-banner">
-          <div className="success-icon">✓</div>
-          <h4>Inquiry Forwarded Successfully!</h4>
+          <div className="success-icon"><IconCheck size={32} /></div>
+          <h4>Opening WhatsApp Desk</h4>
           <p>
-            Your request was sent directly to our WhatsApp showroom desk. Our team will assist you within minutes during business hours (10:00 AM – 9:00 PM).
+            Your note has been formatted for our showroom managers. We respond promptly every day between 10:00 AM and 9:30 PM.
           </p>
           <button
             type="button"
@@ -1752,14 +1933,14 @@ export function ContactForm() {
               setNotes('');
             }}
           >
-            Send Another Inquiry
+            Write Another Inquiry
           </button>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="contact-actual-form">
           <div className="form-row-two-col">
             <div className="form-field-group">
-              <label htmlFor="contact-name">Your Full Name *</label>
+              <label htmlFor="contact-name">Your Name *</label>
               <input
                 id="contact-name"
                 type="text"
@@ -1771,7 +1952,7 @@ export function ContactForm() {
               />
             </div>
             <div className="form-field-group">
-              <label htmlFor="contact-phone">WhatsApp / Mobile Number *</label>
+              <label htmlFor="contact-phone">Mobile / WhatsApp Number *</label>
               <input
                 id="contact-phone"
                 type="tel"
@@ -1786,7 +1967,7 @@ export function ContactForm() {
 
           <div className="form-row-two-col">
             <div className="form-field-group">
-              <label htmlFor="contact-device">Device Interested In:</label>
+              <label htmlFor="contact-device">Model You&apos;re Looking At:</label>
               <select
                 id="contact-device"
                 value={device}
@@ -1800,37 +1981,37 @@ export function ContactForm() {
                 <option value="iPhone 16 Series">Apple iPhone 16 / 16 Plus / 16 Pro</option>
                 <option value="Samsung Galaxy S26 Ultra">Samsung Galaxy S26 Ultra</option>
                 <option value="Samsung Galaxy S25 Series">Samsung Galaxy S25 / S25+ / S25 Ultra</option>
-                <option value="Vivo V40 / X200 Series">Vivo V40 Pro / X200 Series</option>
-                <option value="OnePlus 13 / 12 Series">OnePlus 13 / 12 / 12R</option>
+                <option value="Vivo V40 / X200 Series">Vivo V40 Pro / X100 Pro</option>
+                <option value="OnePlus 13 / 12 Series">OnePlus 12 / 12R / Nord 4</option>
                 <option value="Nothing Phone Series">Nothing Phone (2) / Phone (2a)</option>
                 <option value="Smartwatch / Audio / Accessories">Smartwatches &amp; Earbuds</option>
-                <option value="Other / General Query">Other Device / General Inquiries</option>
+                <option value="Other / General Query">Other Device / General Query</option>
               </select>
             </div>
 
             <div className="form-field-group">
-              <label htmlFor="contact-service">Required Service:</label>
+              <label htmlFor="contact-service">What You Need Help With:</label>
               <select
                 id="contact-service"
                 value={service}
                 onChange={(e) => setService(e.target.value)}
                 className="contact-select"
               >
-                <option value="0% Downpayment EMI">0% Downpayment &amp; EMI Scheme</option>
-                <option value="New Sealed Phone Purchase">New Sealed Phone Purchase</option>
-                <option value="Old Smartphone Exchange / Valuation">Old Phone Exchange &amp; Valuation</option>
-                <option value="Accessories, Case &amp; Tempered Glass">Accessories &amp; Free Screen Guard</option>
-                <option value="Showroom Demo &amp; Consultation">Showroom Demo &amp; In-Store Consultation</option>
+                <option value="0% Downpayment EMI">0% Downpayment EMI Check</option>
+                <option value="New Sealed Phone Purchase">Sealed Box Price &amp; Color Check</option>
+                <option value="Old Smartphone Exchange / Valuation">Old Phone Exchange Quote</option>
+                <option value="Accessories, Case & Tempered Glass">Accessories &amp; Tempered Glass</option>
+                <option value="Showroom Demo & Consultation">Visit for Hands-On Demo</option>
               </select>
             </div>
           </div>
 
           <div className="form-field-group">
-            <label htmlFor="contact-notes">Specific Storage / Color / Questions (Optional):</label>
+            <label htmlFor="contact-notes">Preferred Storage, Color or Question (Optional):</label>
             <textarea
               id="contact-notes"
               rows={3}
-              placeholder="e.g. Looking for 256GB Desert Titanium color. Is it ready for pickup today?"
+              placeholder="e.g. Looking for 256GB Space Titanium, planning to drop by around 6 PM."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               className="contact-textarea"
@@ -1839,10 +2020,10 @@ export function ContactForm() {
 
           <div className="form-action-row">
             <button type="submit" className="btn btn-whatsapp-full btn-contact-submit">
-              💬 Submit &amp; Chat on WhatsApp Desk →
+              <IconWhatsApp size={18} /> Send to Showroom WhatsApp
             </button>
             <span className="contact-form-guarantee">
-              🔒 100% Privacy. Zero spam. Directly connected with showroom managers.
+              Goes straight to our Shalimar Garden counter team — no automated bots.
             </span>
           </div>
         </form>
@@ -1859,33 +2040,33 @@ export function ContactFaqAccordion() {
 
   const faqs = [
     {
-      q: "Can I get 0% EMI approval on the spot at your Shalimar Garden showroom?",
-      a: "Yes! We have dedicated on-spot executive desks for Bajaj Finserv, IDFC First Bank, and HDFC Bank right inside our showroom. If you bring your Aadhaar Card and PAN card, paperless biometric approval typically takes only 10 to 15 minutes, allowing you to walk out with your brand-new phone immediately."
+      q: "Can I get 0% EMI approved on the spot at your Shalimar Garden store?",
+      a: "Yes. Bajaj Finserv, IDFC First Bank, and HDFC card terminals are set up right at our counter. Carry your Aadhaar Card (with mobile OTP working) and PAN Card — approval usually wraps up in 10 to 15 minutes so you leave with the phone the same visit."
     },
     {
-      q: "How does the old phone trade-in / exchange process work?",
-      a: "Bring your old smartphone to our store. Our technicians perform an instant 5-minute diagnostic evaluation checking the screen, body condition, and battery health to offer you the highest market valuation in Ghaziabad. That valuation is deducted directly from your new phone's price."
+      q: "How do you price my old phone during an exchange?",
+      a: "Bring your existing device to the counter. Our team runs a quick 5-minute check on the display, frame, cameras, and battery health and gives you an honest trade-in quote on the spot, deducted directly from your new phone bill."
     },
     {
-      q: "Are all phones 100% brand sealed with official Indian manufacturer warranty?",
-      a: "Absolutely 100%. Every single smartphone, tablet, and accessory sold at SR Communication is factory sealed, brand-authorized Indian stock, accompanied by a legitimate GST tax invoice. You are eligible for nationwide warranty support at any official Apple, Samsung, Vivo, or OnePlus service center."
+      q: "Are boxes factory-sealed with genuine Indian manufacturer warranty?",
+      a: "Every single unit sold at SR Communication is sealed Indian retail stock, unboxed in front of you with a full GST tax invoice. Warranty applies across every authorized Apple, Samsung, Vivo, OnePlus, or Nothing service center in India."
     },
     {
-      q: "Can I reserve a smartphone online and pick it up at the store today?",
-      a: "Yes. Simply submit the VIP reservation form above or send a WhatsApp message to +91 97174 59671. We will hold the device in your preferred color and storage variant for same-day in-store pickup."
+      q: "Can I confirm a color or storage variant before driving over?",
+      a: "Of course. Call +91 97174 59671 or send the form above via WhatsApp. We'll check our shelf immediately and set that color aside for you the same day."
     },
     {
-      q: "Do you offer free data transfer and glass setup when purchasing a new phone?",
-      a: "Yes! Every customer purchasing a smartphone at SR Communication receives complimentary white-glove setup: full WhatsApp and contact migration from Android to iPhone (or vice versa), software updates, and precision tempered glass application free of charge."
+      q: "Will your team move my WhatsApp chats and contacts to the new phone?",
+      a: "Yes, free of charge. Whether you switch Android to iPhone or upgrade within the same brand, we transfer contacts, photos, and WhatsApp chats cleanly while you wait, and fit a complimentary glass guard."
     }
   ];
 
   return (
     <div className="contact-faq-section">
       <div className="contact-faq-header">
-        <span className="section-eyebrow">HELPFUL INFORMATION</span>
-        <h3 className="section-title">Frequently Asked Questions</h3>
-        <p className="faq-subtitle">Everything you need to know before visiting our Shalimar Garden showroom.</p>
+        <span className="section-eyebrow">BEFORE YOU VISIT</span>
+        <h3 className="section-title">Common Questions at Our Counter</h3>
+        <p className="faq-subtitle">Quick, straight answers from our Shalimar Garden store team.</p>
       </div>
       <div className="faq-list">
         {faqs.map((item, idx) => {
@@ -1899,7 +2080,7 @@ export function ContactFaqAccordion() {
                 aria-expanded={isOpen}
               >
                 <span className="faq-q-text">{item.q}</span>
-                <span className="faq-chevron">{isOpen ? '▲' : '▼'}</span>
+                <span className="faq-chevron">{isOpen ? '−' : '+'}</span>
               </button>
               {isOpen && (
                 <div className="faq-answer-content">

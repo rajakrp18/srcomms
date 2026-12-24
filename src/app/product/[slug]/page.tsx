@@ -4,6 +4,12 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getProductBySlug, getAllProducts, getProductsByBrand } from "@/data/products";
 import { ProductActions, ProductEmiWidget, ProductGalleryViewer } from "@/components/InteractiveElements";
+import {
+  IconShieldCheck,
+  IconCreditCard,
+  IconGift,
+  IconMapPin,
+} from "@/components/StoreIcons";
 
 export async function generateStaticParams() {
   const products = getAllProducts();
@@ -21,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const canonicalUrl = `https://srcommunication.in/product/${product.slug}`;
 
   return {
-    title: `${product.name} (Best Price ${product.formattedPrice}) | 0% EMI at SR Communication Shalimar Garden`,
+    title: `${product.name} (${product.formattedPrice}) | 0% EMI at SR Communication Shalimar Garden`,
     description: `Buy 100% genuine sealed ${product.name} at SR Communication, Shalimar Garden, Sahibabad. Best store price ${product.formattedPrice}, 0% Downpayment EMI from ${product.emiStartsAt}, official brand warranty, free case & tempered glass, instant showroom pickup.`,
     keywords: [
       product.name,
@@ -138,7 +144,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
   return (
     <div className="product-page-container">
-      {/* Schema JSON-LD Scripts for Google Rich Snippets */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
@@ -147,7 +152,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsJsonLd) }}
       />
-      {/* Breadcrumb Navigation */}
+
       <div className="container" style={{ paddingTop: '24px', paddingBottom: '16px' }}>
         <nav className="breadcrumbs" aria-label="Breadcrumb">
           <Link href="/">Home</Link>
@@ -160,44 +165,41 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
       <div className="container">
         <div className="product-details-grid">
-          {/* Left Column: Visual Gallery */}
           <div className="product-gallery-card">
             <ProductGalleryViewer product={product} />
 
-            {/* In-store Guarantee Perks */}
             <div className="store-perks-strip">
               <div className="perk-box">
-                <span className="perk-icon">🛡️</span>
+                <span className="perk-icon"><IconShieldCheck size={20} /></span>
                 <div>
-                  <strong>100% Genuine</strong>
-                  <p>Official Warranty</p>
+                  <strong>Sealed Box</strong>
+                  <p>Official Brand Bill</p>
                 </div>
               </div>
               <div className="perk-box">
-                <span className="perk-icon">💳</span>
+                <span className="perk-icon"><IconCreditCard size={20} /></span>
                 <div>
                   <strong>0% Downpayment</strong>
                   <p>Bajaj / IDFC EMI</p>
                 </div>
               </div>
               <div className="perk-box">
-                <span className="perk-icon">🎁</span>
+                <span className="perk-icon"><IconGift size={20} /></span>
                 <div>
-                  <strong>Free In-Box Gifts</strong>
-                  <p>Cover + Screen Guard</p>
+                  <strong>Free Cover &amp; Glass</strong>
+                  <p>Fitted at Counter</p>
                 </div>
               </div>
               <div className="perk-box">
-                <span className="perk-icon">📍</span>
+                <span className="perk-icon"><IconMapPin size={20} /></span>
                 <div>
-                  <strong>30-Min Pickup</strong>
-                  <p>Shalimar Garden</p>
+                  <strong>Shalimar Garden</strong>
+                  <p>Same-Day Pickup</p>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Right Column: Information, Pricing, & Action */}
           <div className="product-info-panel">
             <div className="product-meta-header">
               <span className="brand-tag">{product.brand}</span>
@@ -211,7 +213,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <h1 className="product-main-title">{product.name}</h1>
             <p className="product-lead-desc">{product.description}</p>
 
-            {/* Price Box */}
             <div className="product-pricing-card">
               <div className="pricing-primary-row">
                 <span className="price-big">{product.formattedPrice}</span>
@@ -226,17 +227,16 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               </div>
               <div className="pricing-emi-note">
                 <span className="emi-pulse-badge">0% EMI</span>
-                <span>Easy EMI starts at <strong>{product.emiStartsAt}</strong></span>
+                <span>Monthly plan from <strong>{product.emiStartsAt}</strong></span>
               </div>
               <p className="price-market-note">
-                * Online price is indicative. In-store showroom price may slightly vary based on daily market supply, brand revisions &amp; active card cashback.
+                * Online price is updated regularly for reference. Final showroom rate reflects current brand offers &amp; card cashbacks at the counter.
               </p>
             </div>
 
-            {/* Colors */}
             {product.colors && product.colors.length > 0 && (
               <div className="product-color-selector">
-                <span className="selector-label">Available Colors:</span>
+                <span className="selector-label">Available Finishes:</span>
                 <div className="color-swatches">
                   {product.colors.map((color, idx) => (
                     <div className="color-chip" key={idx} title={color.name}>
@@ -248,19 +248,16 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               </div>
             )}
 
-            {/* Action Buttons */}
             <ProductActions product={product} />
 
-            {/* Direct Store Availability Notice */}
             <div className="store-availability-box">
               <div className="avail-pulse"></div>
               <div>
-                <strong>In Stock at SR Communication Showroom</strong>
-                <p>Ug-1, S/14 Shalimar Garden Ext-2, Sahibabad • Open Today till 9:30 PM</p>
+                <strong>Available at Our Shalimar Garden Counter</strong>
+                <p>Ug-1, S/14 Shalimar Garden Ext-2, Sahibabad · Open Daily till 9:30 PM</p>
               </div>
             </div>
 
-            {/* Quick Specs Overview */}
             <div className="specs-overview-card">
               <h3 className="specs-overview-heading">Key Specifications</h3>
               <div className="specs-table-grid">
@@ -308,24 +305,22 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 )}
                 {product.specs.os && (
                   <div className="spec-row">
-                    <span className="spec-key">Operating System</span>
+                    <span className="spec-key">OS</span>
                     <span className="spec-val">{product.specs.os}</span>
                   </div>
                 )}
               </div>
             </div>
 
-            {/* EMI Breakdown Calculator for this phone */}
             <ProductEmiWidget price={product.price} productName={product.name} />
           </div>
         </div>
 
-        {/* Related Products Section */}
         {related.length > 0 && (
           <section className="related-products-section">
             <div className="section-header-compact">
-              <h2>More from {product.brand}</h2>
-              <Link href={`/#catalog`} className="link-arrow">View All {product.brand} Devices →</Link>
+              <h2>More {product.brand} Models in Stock</h2>
+              <Link href={`/#catalog`} className="link-arrow">View All Stock →</Link>
             </div>
 
             <div className="related-cards-grid">

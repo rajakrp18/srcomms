@@ -1,16 +1,23 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import {
+  IconShieldCheck,
+  IconCreditCard,
+  IconSwap,
+  IconGift,
+  IconPhone,
+} from "@/components/StoreIcons";
 
 export const metadata: Metadata = {
   title: "About Our Founders & Legacy | SR Communication Shalimar Garden",
-  description: "Learn about Sanjeev Kumar Jha (Founder & CEO) and Ajit Kumar Poddar (Co-Founder & Director). Over 15 years building Shalimar Garden's most trusted smartphone empire with 50,000+ happy customers.",
+  description: "Meet Sanjeev Kumar Jha (Founder & CEO) and Ajit Kumar Poddar (Co-Founder & Director). Over 15 years serving Shalimar Garden and Sahibabad with sealed smartphones and honest 0% EMI.",
   alternates: {
     canonical: "https://srcommunication.in/about",
   },
   openGraph: {
-    title: "About SR Communication | The Visionaries Behind Shalimar Garden's #1 Mobile Store",
-    description: "Founded by Sanjeev Kumar Jha and Ajit Kumar Poddar. 15+ years of trust, 100% genuine brand warranty, and 0% downpayment finance.",
+    title: "About SR Communication | Serving Shalimar Garden Since 2011",
+    description: "Founded by Sanjeev Kumar Jha and Ajit Kumar Poddar. 15+ years of honest retail, genuine brand warranty, and 0% downpayment finance.",
     url: "https://srcommunication.in/about",
   },
 };
@@ -54,69 +61,64 @@ export default function AboutPage() {
       />
 
       <div className="container">
-        {/* Breadcrumb */}
         <nav className="page-breadcrumb" aria-label="Breadcrumb">
           <Link href="/">Home</Link>
           <span className="crumb-sep">/</span>
-          <span className="crumb-current">About Us</span>
+          <span className="crumb-current">Our Story</span>
         </nav>
 
-        {/* Hero Section */}
         <div className="about-hero-section">
           <span className="about-hero-badge">
-            🏆 ESTABLISHED 2011 • 15+ YEARS OF RETAIL TRUST
+            EST. 2011 · SHALIMAR GARDEN EXTENSION-2, SAHIBABAD
           </span>
-          <h1 className="about-hero-title">The Visionaries Behind SR Communication</h1>
+          <h1 className="about-hero-title">15 Years Behind the Counter in Shalimar Garden</h1>
           <p className="about-hero-subtitle">
-            Founded with an unwavering commitment to honesty, authentic technology, and personalized service, SR Communication has grown from a humble single counter into Shalimar Garden and Sahibabad&apos;s premier smartphone showroom.
+            SR Communication was built on a straightforward habit: sell sealed phones at honest prices, explain EMI terms without fine-print surprises, and stay accountable long after the GST bill is printed.
           </p>
         </div>
 
-        {/* Trust Metrics Ribbon */}
         <div className="about-stats-ribbon">
           <div className="stat-box">
             <span className="stat-number">15+</span>
-            <span className="stat-label">Years of Community Trust</span>
-            <span className="stat-sub">Serving Shalimar Garden since 2011</span>
+            <span className="stat-label">Years in Sahibabad</span>
+            <span className="stat-sub">Same neighborhood counter since 2011</span>
           </div>
           <div className="stat-box">
             <span className="stat-number">50,000+</span>
-            <span className="stat-label">Happy Device Owners</span>
-            <span className="stat-sub">Across Ghaziabad &amp; East Delhi</span>
+            <span className="stat-label">Devices Handed Over</span>
+            <span className="stat-sub">Across Shalimar Garden &amp; East Delhi</span>
           </div>
           <div className="stat-box">
             <span className="stat-number">100%</span>
-            <span className="stat-label">Genuine Sealed Stock</span>
-            <span className="stat-sub">Official Indian brand warranty</span>
+            <span className="stat-label">Brand Sealed Boxes</span>
+            <span className="stat-sub">Genuine GST bill &amp; Indian warranty</span>
           </div>
           <div className="stat-box">
             <span className="stat-number">15 Mins</span>
-            <span className="stat-label">Paperless 0% EMI Approvals</span>
-            <span className="stat-sub">Bajaj Finserv, IDFC &amp; HDFC</span>
+            <span className="stat-label">In-Store 0% EMI Check</span>
+            <span className="stat-sub">Bajaj Finserv, IDFC &amp; HDFC desks</span>
           </div>
         </div>
 
-        {/* Brand Heritage Story */}
         <div className="about-story-card">
           <div className="story-content">
-            <span className="section-eyebrow">OUR HERITAGE</span>
-            <h2 className="story-title">From a Vision to Sahibabad&apos;s Most Trusted Tech Hub</h2>
+            <span className="section-eyebrow">HOW WE STARTED</span>
+            <h2 className="story-title">Built on Word-of-Mouth Between Local Families</h2>
             <p className="story-paragraph">
-              When SR Communication opened its doors in Shalimar Garden Extension-2 over fifteen years ago, the Indian mobile market was flooded with gray-market imports, unsealed boxes, and misleading warranty claims. Founders Sanjeev Kumar Jha and Ajit Kumar Poddar set out with a simple counter-cultural mission: <strong>never compromise on authenticity, never sell an open box as new, and treat every single walk-in customer like family.</strong>
+              When Sanjeev Kumar Jha and Ajit Kumar Poddar started SR Communication in Shalimar Garden Extension-2 over fifteen years ago, shoppers often had to worry about unsealed boxes, gray-market pieces, or being turned away by warranty centers. They made one rule from day one: <strong>every phone gets unboxed by the customer right across our glass counter, backed by an authentic GST invoice.</strong>
             </p>
             <p className="story-paragraph">
-              Over the last decade and a half, that integrity earned SR Communication the deep loyalty of three generations of families across Shalimar Garden, Dilshad Garden, Rajendra Nagar, and Anand Vihar. Today, as smartphones have evolved into essential lifestyle and professional computers, SR Communication remains the region&apos;s top authorized retail showroom for Apple, Samsung, Vivo, OnePlus, and Nothing.
+              Fifteen years on, college students who bought their first budget Android with us now walk in with their parents for iPhones and flagship Galaxy devices. People come from Rajendra Nagar, Dilshad Garden, Anand Vihar, and Mohan Nagar because they know exactly who sits behind the counter if they ever need help setting up a phone or claiming a service warranty.
             </p>
           </div>
         </div>
 
-        {/* Executive Leadership Section */}
         <div className="about-founders-section">
           <div className="founders-header">
-            <span className="section-eyebrow">EXECUTIVE LEADERSHIP</span>
-            <h2 className="section-title">Meet the Founders</h2>
+            <span className="section-eyebrow">WHO RUNS THE STORE</span>
+            <h2 className="section-title">Meet Sanjeev &amp; Ajit</h2>
             <p className="founders-subtitle">
-              Active every single day on the showroom floor, ensuring personal accountability and unmatched customer satisfaction.
+              We don&apos;t run a faceless warehouse — one or both of us are personally at the showroom almost every day.
             </p>
           </div>
 
@@ -126,14 +128,14 @@ export default function AboutPage() {
               <div className="founder-photo-wrap">
                 <Image
                   src="/sanjeev.jpg"
-                  alt="Sanjeev Kumar Jha - Founder & CEO of SR Communication"
+                  alt="Sanjeev Kumar Jha handing over a device at SR Communication Shalimar Garden"
                   width={340}
                   height={420}
                   className="founder-photo"
                   priority
                 />
                 <div className="founder-photo-badge">
-                  <span>Founder &amp; CEO</span>
+                  <span>At the Counter</span>
                 </div>
               </div>
               <div className="founder-info">
@@ -141,17 +143,17 @@ export default function AboutPage() {
                   <h3 className="founder-name">Sanjeev Kumar Jha</h3>
                   <span className="founder-role-tag">FOUNDER &amp; CEO</span>
                 </div>
-                <span className="founder-exp">15+ Years Smartphone Retail Leadership</span>
+                <span className="founder-exp">In Shalimar Garden Mobile Retail Since 2011</span>
                 <p className="founder-bio">
-                  Sanjeev established SR Communication in 2011 with the goal of creating a transparent, dependable smartphone destination. His deep technical acumen and long-standing strategic alliances with national distributors of Apple, Samsung, Vivo, and BBK Electronics ensure that SR Communication consistently secures first-day flagship allocations and exclusive promotional pricing for the local Sahibabad community.
+                  Sanjeev started SR Communication to give Sahibabad residents a place where they wouldn&apos;t be pushed into buying the highest-margin phone. Thanks to long direct relationships with official Apple, Samsung, Vivo, and OnePlus distributors, he focuses on keeping day-one flagship stock and matching genuine market pricing cleanly.
                 </p>
                 <blockquote className="founder-quote">
-                  &ldquo;Our relationship with a customer begins the moment they unbox their phone with us, not when the payment clears. We don&apos;t just sell devices — we deliver reliability and peace of mind.&rdquo;
+                  &ldquo;When a neighbor comes back two years later to trade in that same phone for an upgrade, that&apos;s the only review score that matters to us.&rdquo;
                 </blockquote>
                 <div className="founder-direct-contact">
-                  <span className="contact-tag">Direct Desk:</span>
+                  <span className="contact-tag">Direct Line:</span>
                   <a href="tel:+919717459671" className="founder-phone-link">
-                    📞 +91 97174 59671
+                    <IconPhone size={15} /> +91 97174 59671
                   </a>
                 </div>
               </div>
@@ -169,7 +171,7 @@ export default function AboutPage() {
                   priority
                 />
                 <div className="founder-photo-badge">
-                  <span>Co-Founder &amp; Director</span>
+                  <span>Co-Founder</span>
                 </div>
               </div>
               <div className="founder-info">
@@ -177,17 +179,17 @@ export default function AboutPage() {
                   <h3 className="founder-name">Ajit Kumar Poddar</h3>
                   <span className="founder-role-tag">CO-FOUNDER &amp; DIRECTOR</span>
                 </div>
-                <span className="founder-exp">Customer Experience &amp; Finance Architect</span>
+                <span className="founder-exp">Store Operations &amp; On-Spot EMI Desks</span>
                 <p className="founder-bio">
-                  Driven by customer-centric innovation, Ajit has been the driving force behind SR Communication&apos;s operational growth and retail partnerships. He spearheaded our on-spot alliances with Bajaj Finserv, IDFC First Bank, and HDFC Bank, making zero-downpayment 0% EMI financing accessible to students, professionals, and families across Ghaziabad without bureaucratic delays.
+                  Ajit looks after day-to-day showroom operations, trade-in evaluations, and our on-spot bank desks with Bajaj Finserv, IDFC First Bank, and HDFC. His focus is keeping paperwork transparent and quick so working families and students can get 0% EMI approved in ~15 minutes without back-and-forth trips.
                 </p>
                 <blockquote className="founder-quote">
-                  &ldquo;Every device that leaves our showroom carries our family name. Genuine factory-sealed quality, honest trade-in values, and crystal-clear finance terms are standards we will never compromise.&rdquo;
+                  &ldquo;Clear monthly EMI math, fair exchange quotes for scratches, and a phone opened with its factory seal intact — there&apos;s no reason buying electronics needs to be complicated.&rdquo;
                 </blockquote>
                 <div className="founder-direct-contact">
-                  <span className="contact-tag">Direct Desk:</span>
+                  <span className="contact-tag">Direct Line:</span>
                   <a href="tel:+919958143420" className="founder-phone-link">
-                    📞 +91 99581 43420
+                    <IconPhone size={15} /> +91 99581 43420
                   </a>
                 </div>
               </div>
@@ -195,84 +197,81 @@ export default function AboutPage() {
           </div>
         </div>
 
-        {/* 4 Pillars of Excellence */}
         <div className="about-pillars-section">
           <div className="pillars-header">
-            <span className="section-eyebrow">THE SR STANDARD</span>
-            <h2 className="section-title">Our 4 Pillars of Customer Commitment</h2>
-            <p className="pillars-subtitle">The principles that define every interaction at SR Communication.</p>
+            <span className="section-eyebrow">HOW WE WORK</span>
+            <h2 className="section-title">What You Can Expect Every Visit</h2>
+            <p className="pillars-subtitle">Simple rules our staff follows for every customer who walks through the door.</p>
           </div>
 
           <div className="pillars-grid">
             <div className="pillar-card">
-              <div className="pillar-icon">🛡️</div>
-              <h3 className="pillar-title">100% Genuine &amp; Factory Sealed</h3>
+              <div className="pillar-icon-box"><IconShieldCheck size={24} /></div>
+              <h3 className="pillar-title">Sealed Indian Retail Units</h3>
               <p className="pillar-desc">
-                Every smartphone, tablet, and accessory is directly sourced from brand-authorized channels. Includes official GST invoice and valid manufacturer warranty redeemable at any service center across India.
+                All smartphones, watches, and accessories come directly from authorized Indian distributors with an itemized GST bill valid at service centers nationwide.
               </p>
             </div>
 
             <div className="pillar-card">
-              <div className="pillar-icon">⚡</div>
-              <h3 className="pillar-title">Zero Downpayment &amp; 0% EMI</h3>
+              <div className="pillar-icon-box"><IconCreditCard size={24} /></div>
+              <h3 className="pillar-title">Straightforward 0% EMI</h3>
               <p className="pillar-desc">
-                We believe financial constraints should never stand between you and the latest technology. Our on-spot finance desks provide transparent, paperless approvals in just 15 minutes with zero surprise charges.
+                Bajaj Finserv, IDFC First, HDFC, and TVS Credit executives process paperless checks right at the table in 15 minutes with zero hidden add-ons.
               </p>
             </div>
 
             <div className="pillar-card">
-              <div className="pillar-icon">🔄</div>
-              <h3 className="pillar-title">Transparent Old Phone Trade-In</h3>
+              <div className="pillar-icon-box"><IconSwap size={24} /></div>
+              <h3 className="pillar-title">Honest Exchange Checks</h3>
               <p className="pillar-desc">
-                Bring your old smartphone in any condition. Our technicians perform a 5-minute diagnostic evaluation to offer the highest exchange valuation in Ghaziabad, directly deducted from your new purchase.
+                Our team checks your old phone in 5 minutes in front of you and quotes a fair rate subtracted straight from the new phone price or downpayment.
               </p>
             </div>
 
             <div className="pillar-card">
-              <div className="pillar-icon">🤝</div>
-              <h3 className="pillar-title">Complimentary White-Glove Setup</h3>
+              <div className="pillar-icon-box"><IconGift size={24} /></div>
+              <h3 className="pillar-title">Setup Over Tea</h3>
               <p className="pillar-desc">
-                Our service doesn&apos;t end at the register. We provide free complete data migration (WhatsApp chats, contacts, photos from Android to iOS or vice versa) and professional screen guard application.
+                Before you walk out, we migrate your WhatsApp history, photos, and contacts to the new phone and fit a screen guard and protective case on the spot.
               </p>
             </div>
           </div>
         </div>
 
-        {/* Brand Portfolio Showcase */}
         <div className="about-brands-section">
           <div className="brands-header">
-            <span className="section-eyebrow">AUTHORIZED PARTNERSHIPS</span>
-            <h3 className="brands-title">Authorized Brands You Love</h3>
-            <p className="brands-desc">Direct partnership with the world&apos;s leading consumer technology giants.</p>
+            <span className="section-eyebrow">AUTHORIZED DEALER STOCK</span>
+            <h3 className="brands-title">Brands Available in Store</h3>
+            <p className="brands-desc">Genuine retail units stocked cleanly in Shalimar Garden.</p>
           </div>
           <div className="brands-pills-wrap">
-            <span className="brand-badge-pill">Apple Authorized Reseller Stock</span>
-            <span className="brand-badge-pill">Samsung Authorized Partner</span>
-            <span className="brand-badge-pill">Vivo Authorized Elite Store</span>
-            <span className="brand-badge-pill">OnePlus Authorized Dealer</span>
-            <span className="brand-badge-pill">Realme Authorized Partner</span>
-            <span className="brand-badge-pill">Xiaomi / Redmi Partner</span>
-            <span className="brand-badge-pill">Nothing Partner Store</span>
-            <span className="brand-badge-pill">boAt Audio Authorized</span>
-            <span className="brand-badge-pill">Anker Official Accessories</span>
-            <span className="brand-badge-pill">Belkin MagSafe Partner</span>
+            <span className="brand-badge-pill">Apple iPhone &amp; iPad</span>
+            <span className="brand-badge-pill">Samsung Galaxy</span>
+            <span className="brand-badge-pill">Vivo</span>
+            <span className="brand-badge-pill">OnePlus</span>
+            <span className="brand-badge-pill">Nothing</span>
+            <span className="brand-badge-pill">Xiaomi &amp; Redmi</span>
+            <span className="brand-badge-pill">Realme</span>
+            <span className="brand-badge-pill">Oppo</span>
+            <span className="brand-badge-pill">Sony Audio</span>
+            <span className="brand-badge-pill">Anker &amp; Belkin</span>
           </div>
         </div>
 
-        {/* Call to Action Card */}
         <div className="about-cta-card">
           <div className="cta-left">
-            <h3 className="cta-title">Experience SR Communication in Person</h3>
+            <h3 className="cta-title">Stop by the Showroom Anytime</h3>
             <p className="cta-sub">
-              Visit our showroom at Ug-1, S/14 Shalimar Garden Ext-2, Sahibabad. Hands-on demo units, on-spot 0% EMI financing, and cold beverages await you.
+              Visit Ug-1, S/14 Shalimar Garden Ext-2, Sahibabad any day between 10:00 AM and 9:30 PM to try out demo phones or check your 0% EMI limit.
             </p>
           </div>
           <div className="cta-right">
-            <Link href="/" className="btn btn-primary">
-              Browse Latest Flagships →
+            <Link href="/#catalog" className="btn btn-primary">
+              Browse Current Stock →
             </Link>
-            <Link href="/contact" className="btn btn-outline">
-              Showroom Directions &amp; Helplines 📍
+            <Link href="/contact" className="btn btn-outline-light">
+              Call or Get Directions
             </Link>
           </div>
         </div>

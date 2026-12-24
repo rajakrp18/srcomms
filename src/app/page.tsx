@@ -2,12 +2,24 @@ import Image from "next/image";
 import Link from "next/link";
 import { Metadata } from "next";
 import { getAllProducts } from "@/data/products";
-import { CATEGORIES, BRANDS } from "@/data/categories";
 import {
   CatalogSection,
+  DepartmentAndBrandSection,
   EmiCalculator,
-  HeroShowcaseSwitcher
+  HeroShowcaseSwitcher,
+  HomeFaqAccordion,
 } from "@/components/InteractiveElements";
+import {
+  IconMapPin,
+  IconShieldCheck,
+  IconCreditCard,
+  IconStore,
+  IconGift,
+  IconClock,
+  IconPhone,
+  IconWhatsApp,
+  IconCheck,
+} from "@/components/StoreIcons";
 
 export const metadata: Metadata = {
   title: "SR Communication | iPhone 17/18 & Galaxy S26/S27 with 0% EMI in Shalimar Garden",
@@ -75,287 +87,281 @@ export default function Home() {
 
   return (
     <>
-      {/* FAQ Schema JSON-LD */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
-      {/* 1. HERO SECTION */}
+
+      {/* 1. EDITORIAL HERO SECTION */}
       <section className="hero-revamp">
         <div className="container hero-container-grid">
           <div className="hero-text-col">
             <div className="hero-eyebrow-pill">
-              <span className="live-dot"></span>
-              <span>SHALIMAR GARDEN&apos;S PREMIER TECH STORE</span>
+              <IconMapPin size={14} />
+              <span>Shalimar Garden Ext-2, Sahibabad · Since 2011</span>
             </div>
 
             <h1 className="hero-headline">
-              Upgrade to the <br />
-              <span className="gradient-text">Latest Flagships</span>
+              Walk out with your next <br />
+              <em className="hero-serif-accent">flagship phone today.</em>
             </h1>
 
             <p className="hero-subtext">
-              100% Genuine smartphones, audio &amp; accessories. Unbeatable deals, 0% downpayment finance, and 30-minute in-store pickup right here in Sahibabad.
+              Factory-sealed smartphones opened right in front of you at our glass counter. Pay via quick Bajaj Finserv or IDFC 0% EMI, get your WhatsApp chats transferred over tea, and leave with an official GST bill.
             </p>
 
             <div className="hero-cta-row">
               <a href="#catalog" className="btn btn-primary btn-large">
-                Browse All Phones ↓
+                Browse Stock &amp; Prices
               </a>
               <a href="#emi-calculator" className="btn btn-outline btn-large">
-                Calculate 0% EMI →
+                Plan 0% EMI
               </a>
             </div>
 
-            {/* Quick Trust Indicators */}
             <div className="hero-perks-row">
               <div className="perk-item">
-                <span className="perk-check">✓</span>
-                <span>100% Official Warranty</span>
+                <IconCheck size={15} className="perk-check" />
+                <span>Opened sealed at the counter</span>
               </div>
               <div className="perk-item">
-                <span className="perk-check">✓</span>
-                <span>0% Downpayment EMI</span>
+                <IconCheck size={15} className="perk-check" />
+                <span>0% downpayment EMI desk</span>
               </div>
               <div className="perk-item">
-                <span className="perk-check">✓</span>
-                <span>Free Glass &amp; Case</span>
+                <IconCheck size={15} className="perk-check" />
+                <span>Free glass &amp; protective case</span>
               </div>
             </div>
           </div>
 
-          {/* Interactive Flagship Switcher (Right Column) */}
           <div className="hero-visual-col">
             <HeroShowcaseSwitcher />
           </div>
         </div>
 
-        {/* Floating Trust Bar */}
+        {/* Hairline Showroom Commitments Bar */}
         <div className="container">
           <div className="hero-trust-bar">
             <div className="trust-card">
-              <span className="trust-icon">🛡️</span>
+              <span className="trust-icon-box"><IconShieldCheck size={20} /></span>
               <div>
-                <strong>100% Original Products</strong>
-                <p>Authorized stock with brand bill</p>
+                <strong>Official Indian Stock</strong>
+                <p>Brand warranty &amp; GST bill on every box</p>
               </div>
             </div>
             <div className="trust-card">
-              <span className="trust-icon">💳</span>
+              <span className="trust-icon-box"><IconCreditCard size={20} /></span>
               <div>
-                <strong>0% Downpayment EMI</strong>
-                <p>Bajaj Finserv, IDFC &amp; HDFC</p>
+                <strong>Bajaj, IDFC &amp; HDFC EMI</strong>
+                <p>Paperless approval in ~15 mins at store</p>
               </div>
             </div>
             <div className="trust-card">
-              <span className="trust-icon">⚡</span>
+              <span className="trust-icon-box"><IconStore size={20} /></span>
               <div>
-                <strong>30-Min In-Store Pickup</strong>
-                <p>Ready today in Shalimar Garden</p>
+                <strong>Compare Phones Side-by-Side</strong>
+                <p>Hands-on feel before you decide</p>
               </div>
             </div>
             <div className="trust-card">
-              <span className="trust-icon">🎁</span>
+              <span className="trust-icon-box"><IconGift size={20} /></span>
               <div>
-                <strong>Free Setup &amp; Gifts</strong>
-                <p>Data transfer &amp; accessories</p>
+                <strong>Full Data Transfer Included</strong>
+                <p>Chats, photos &amp; contacts moved free</p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. CATEGORY HIGHLIGHT STRIP */}
-      <section className="categories-strip-section" id="categories">
+      {/* 2 & 3. INTERACTIVE DEPARTMENTS & BRANDS */}
+      <DepartmentAndBrandSection />
+
+      {/* 4. REAL PEOPLE AT THE COUNTER STORY SECTION */}
+      <section className="showroom-story-section">
         <div className="container">
-          <div className="section-head-centered">
-            <span className="section-eyebrow">EXPLORE BY CATEGORY</span>
-            <h2 className="section-heading-revamped">Shop By Department</h2>
-          </div>
+          <div className="showroom-story-card">
+            <div className="story-photo-frame">
+              <div className="story-photo-box">
+                <Image
+                  src="/sanjeev.jpg"
+                  alt="Founder Sanjeev Kumar Jha handing over a sealed Galaxy smartphone at SR Communication counter in Shalimar Garden"
+                  fill
+                  style={{ objectFit: 'cover', objectPosition: 'center top' }}
+                  sizes="(max-width: 768px) 100vw, 440px"
+                />
+              </div>
+              <p className="story-photo-caption">
+                Founder Sanjeev Kumar Jha handing over a newly unboxed Galaxy phone right at our Shalimar Garden counter.
+              </p>
+            </div>
 
-          <div className="categories-slider-grid">
-            {CATEGORIES.map((cat) => (
-              <a href="#catalog" key={cat.id} className="category-tile-card">
-                <div className="cat-tile-header">
-                  <span className="cat-count-pill">{cat.itemCount}</span>
-                  {cat.badge && <span className="cat-tile-badge">{cat.badge}</span>}
-                </div>
-                <div className="cat-tile-img">
-                  <Image
-                    src={cat.imgUrl}
-                    alt={cat.title}
-                    fill
-                    style={{ objectFit: 'contain' }}
-                    sizes="(max-width: 768px) 50vw, 20vw"
-                  />
-                </div>
-                <div className="cat-tile-info">
-                  <h3>{cat.title}</h3>
-                  <p>{cat.desc}</p>
-                  <span className="cat-explore-link">
-                    Explore Deals
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M5 12h14M12 5l7 7-7 7"/>
-                    </svg>
-                  </span>
-                </div>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
+            <div className="story-text-col">
+              <span className="section-eyebrow">Why Neighbors Skip Online Deliveries</span>
+              <h2 className="story-section-heading">
+                &ldquo;Half the families walking in today bought their first phone from us ten years ago.&rdquo;
+              </h2>
+              <p className="story-section-copy">
+                Buying a ₹60,000 or ₹1,50,000 phone shouldn&apos;t feel like waiting for a cardboard courier hoping nothing went wrong in transit. At our counter in Shalimar Garden Extension-2, you inspect the factory seal yourself, check the camera and display before final billing, and never leave alone trying to copy your WhatsApp backup.
+              </p>
 
-      {/* 3. BRAND SHOWCASE STRIP */}
-      <section className="brand-strip-section">
-        <div className="container">
-          <div className="brand-pills-row">
-            <span className="brand-strip-title">Authorized Brands:</span>
-            <div className="brand-pills-container">
-              {BRANDS.map((b) => (
-                <div className="brand-pill-badge" key={b.name}>
-                  <span className="brand-logo-icon">{b.logo}</span>
-                  <span className="brand-name-text">{b.name}</span>
+              <div className="story-highlights-grid">
+                <div className="story-highlight-item">
+                  <strong>Est. 2011</strong>
+                  <span>15+ years at the same Shalimar Garden market address</span>
                 </div>
-              ))}
+                <div className="story-highlight-item">
+                  <strong>50,000+ phones</strong>
+                  <span>Delivered to families across Sahibabad, Dilshad Garden &amp; Ghaziabad</span>
+                </div>
+                <div className="story-highlight-item">
+                  <strong>Open 7 days</strong>
+                  <span>Sunday hours till 9:30 PM because families shop together on weekends</span>
+                </div>
+              </div>
+
+              <div className="story-actions-row">
+                <Link href="/about" className="btn btn-outline">
+                  Meet Sanjeev &amp; Ajit →
+                </Link>
+                <a
+                  href={`https://wa.me/919717459671?text=${encodeURIComponent("Hi Sanjeev ji / SR Communication team, I wanted to ask about availability for a phone today.")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="story-wa-text-link"
+                >
+                  <IconWhatsApp size={17} /> Ask on WhatsApp (+91 97174 59671)
+                </a>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 4. MAIN DYNAMIC CATALOG (FILTERS, SEARCH, CARDS, 0% EMI) */}
+      {/* 5. MAIN DYNAMIC CATALOG */}
       <CatalogSection initialProducts={products} />
 
-      {/* 5. INTERACTIVE 0% EMI CALCULATOR */}
+      {/* 6. INTERACTIVE 0% EMI CALCULATOR */}
       <EmiCalculator />
 
-      {/* 6. TRADE-IN / EXCHANGE PROMO SECTION */}
+      {/* 7. OLD PHONE EXCHANGE DESK */}
       <section className="exchange-banner-section" id="deals">
         <div className="container">
           <div className="exchange-banner-card">
             <div className="exchange-content">
-              <span className="promo-pill">STORE EXCLUSIVE DEAL</span>
-              <h2>Old Phone Exchange &amp; Trade-In Bonus</h2>
+              <span className="promo-pill">AT THE EXCHANGE COUNTER</span>
+              <h2>Trading in your old phone? Get a fair counter quote in 5 minutes.</h2>
               <p>
-                Bring your old smartphone to SR Communication in Shalimar Garden and get an instant trade-in discount of up to <strong>₹35,000</strong> on your new iPhone, Samsung Galaxy, or Vivo flagship.
+                Don&apos;t sell yourself short to automated app deductions that slash prices at your doorstep. Bring your old smartphone to our counter in Shalimar Garden — we check it once cleanly and deduct up to <strong>₹35,000</strong> straight off your new phone or EMI downpayment.
               </p>
               <div className="exchange-points">
-                <span>✓ On-spot device valuation in 5 minutes</span>
-                <span>✓ Data transfer completely free</span>
-                <span>✓ Combine with 0% EMI for maximum savings</span>
+                <span><IconCheck size={16} /> Honest 5-minute check while you wait</span>
+                <span><IconCheck size={16} /> Minor scuffs or aged battery? Still gets a clear quote</span>
+                <span><IconCheck size={16} /> Stack exchange value directly with 0% EMI</span>
               </div>
               <a
-                href={`https://wa.me/919717459671?text=${encodeURIComponent("Hi SR Communication, I want to exchange my old smartphone. Please share the trade-in valuation process.")}`}
+                href={`https://wa.me/919717459671?text=${encodeURIComponent("Hi SR Communication, I want to exchange my old phone. Can you give me a rough valuation if I share the model and condition?")}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-primary"
-                style={{ marginTop: '20px', alignSelf: 'flex-start' }}
+                style={{ marginTop: '24px', alignSelf: 'flex-start' }}
               >
-                Estimate Exchange Value on WhatsApp →
+                <IconWhatsApp size={17} /> Send Old Phone Model on WhatsApp →
               </a>
             </div>
-            <div className="exchange-visual">
-              <Image
-                src="/promo_tradein_1790917319484.png"
-                alt="Phone Exchange"
-                fill
-                style={{ objectFit: 'contain' }}
-                sizes="(max-width: 768px) 100vw, 400px"
-              />
+            <div className="exchange-visual-studio">
+              <div className="exchange-device-pair">
+                <div className="exchange-phone-slot old-slot">
+                  <Image
+                    src="/products/apple-iphone-16.jpg"
+                    alt="Current Smartphone Trade-In"
+                    width={160}
+                    height={210}
+                    style={{ objectFit: 'contain' }}
+                  />
+                  <span className="slot-tag">Your Current Phone</span>
+                </div>
+                <div className="exchange-swap-arrow" aria-hidden="true">⇄</div>
+                <div className="exchange-phone-slot new-slot">
+                  <Image
+                    src="/products/apple-iphone-18-pro-max-v2.png"
+                    alt="Brand New Sealed Flagship Upgrade"
+                    width={170}
+                    height={220}
+                    style={{ objectFit: 'contain' }}
+                  />
+                  <span className="slot-tag tag-new">Sealed Upgrade</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 6.5. SEO FAQ SECTION */}
+      {/* 8. COUNTER Q&A (SPLIT EDITORIAL ACCORDION) */}
       <section className="faq-section" id="faq">
         <div className="container">
-          <div className="section-head-centered">
-            <span className="section-eyebrow">HELP &amp; SHOWROOM ANSWERS</span>
-            <h2 className="section-heading-revamped">Frequently Asked Questions</h2>
-            <p className="section-sub-desc">
-              Everything you need to know about buying the latest smartphones, 0% EMI financing, and store pickup at SR Communication in Shalimar Garden.
-            </p>
-          </div>
-
-          <div className="faq-grid">
-            <div className="faq-card">
-              <h3>Where is SR Communication located in Shalimar Garden?</h3>
-              <p>
-                SR Communication is situated at <strong>Ug-1, S/14 Shalimar Garden Extension-2, Sahibabad, Ghaziabad, UP 201005</strong> (near S.M. Mall). We are open all 7 days from 10:00 AM to 9:30 PM with dedicated customer parking and live device demo counters.
+          <div className="faq-split-layout">
+            <div className="faq-intro-col">
+              <span className="section-eyebrow">Straight Answers</span>
+              <h2 className="section-heading-revamped">Questions we hear at the counter every day</h2>
+              <p className="faq-intro-desc">
+                Still unsure about a scheme, EMI card check, or whether we have a specific storage variant on the shelf today?
               </p>
+              <div className="faq-direct-box">
+                <p>Call or message the shop directly between 10:00 AM and 9:30 PM.</p>
+                <a
+                  href={`https://wa.me/919717459671?text=${encodeURIComponent("Hi SR Communication, I had a quick question before visiting the store.")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-outline"
+                >
+                  <IconWhatsApp size={16} /> Ask on WhatsApp
+                </a>
+              </div>
             </div>
 
-            <div className="faq-card">
-              <h3>Can I buy iPhone 18, iPhone 17 and Galaxy S27/S26 on 0% EMI?</h3>
-              <p>
-                Yes! We offer <strong>0% Downpayment paperless EMI</strong> via Bajaj Finserv, IDFC First Bank, HDFC, and ICICI Bank. Walk in with your Aadhaar Card and PAN Card, and your approval takes under 15 minutes with flexible tenures from 3 to 24 months.
-              </p>
-            </div>
-
-            <div className="faq-card">
-              <h3>Are all phones sold 100% genuine with official brand warranty?</h3>
-              <p>
-                Absolutely. Every smartphone sold at SR Communication is brand sealed in factory box with valid GST invoice and official 1-year manufacturer warranty recognized across all authorized Apple, Samsung, Vivo, OnePlus, and Nothing service centers nationwide.
-              </p>
-            </div>
-
-            <div className="faq-card">
-              <h3>How does old phone trade-in &amp; exchange bonus work?</h3>
-              <p>
-                Bring your working old phone to our showroom for instant diagnostic evaluation. We calculate maximum fair market value plus an additional <strong>exchange bonus</strong> that gets deducted on the spot from your new smartphone purchase.
-              </p>
-            </div>
-
-            <div className="faq-card">
-              <h3>Do you offer free data transfer and accessories with new phones?</h3>
-              <p>
-                Yes! Our in-store tech team will safely migrate all your contacts, photos, WhatsApp chats, and apps from your old phone to your new phone completely free, along with complimentary tempered glass application and protective case.
-              </p>
-            </div>
-
-            <div className="faq-card">
-              <h3>Can I check live prices or reserve a phone via WhatsApp?</h3>
-              <p>
-                Yes. You can contact our direct sales desk anytime at <strong>+91 97174 59671</strong> or click any WhatsApp button to verify real-time stock, color options, or reserve a device for same-day store pickup.
-              </p>
+            <div className="faq-list-col">
+              <HomeFaqAccordion />
             </div>
           </div>
         </div>
       </section>
 
-      {/* 7. VISIT STORE & GOOGLE MAPS SHOWROOM */}
+      {/* 9. VISIT STORE & GOOGLE MAPS SHOWROOM */}
       <section className="store-showroom-section" id="visit">
         <div className="container">
           <div className="showroom-card-grid">
             <div className="showroom-info-col">
-              <span className="section-eyebrow">EXPERIENCE IN PERSON</span>
-              <h2>Visit SR Communication Showroom</h2>
+              <span className="section-eyebrow">Drop By Today</span>
+              <h2>Visit SR Communication in Shalimar Garden</h2>
               <p>
-                Touch, feel, and compare the latest smartphones side-by-side in our air-conditioned showroom in Shalimar Garden. Our tech specialists will help you find the best device and get your 0% EMI approved on the spot.
+                See live display units, compare cameras side-by-side, and finish your billing cleanly inside our air-conditioned showroom near S.M. Mall.
               </p>
 
               <div className="store-contact-meta">
                 <div className="meta-row">
-                  <span className="meta-icon">📍</span>
+                  <span className="meta-icon"><IconMapPin size={20} /></span>
                   <div>
-                    <strong>Store Address:</strong>
+                    <strong>Showroom Address:</strong>
                     <p>Ug-1, S/14 Shalimar Garden Extension-2, Sahibabad, Ghaziabad, UP 201005</p>
                   </div>
                 </div>
 
                 <div className="meta-row">
-                  <span className="meta-icon">🕒</span>
+                  <span className="meta-icon"><IconClock size={20} /></span>
                   <div>
-                    <strong>Showroom Hours:</strong>
-                    <p>Open 7 Days a Week • 10:00 AM – 9:30 PM</p>
+                    <strong>Hours:</strong>
+                    <p>Open 7 Days a Week · 10:00 AM – 9:30 PM</p>
                   </div>
                 </div>
 
                 <div className="meta-row">
-                  <span className="meta-icon">📞</span>
+                  <span className="meta-icon"><IconPhone size={20} /></span>
                   <div>
-                    <strong>Direct Call / WhatsApp:</strong>
-                    <p>+91 9717459671 / +91 9811440022</p>
+                    <strong>Call or WhatsApp Counter:</strong>
+                    <p>+91 97174 59671 / +91 99581 43420</p>
                   </div>
                 </div>
               </div>
@@ -367,13 +373,13 @@ export default function Home() {
                   rel="noopener noreferrer"
                   className="btn btn-primary"
                 >
-                  Get Google Maps Directions 📍
+                  Open Google Maps Directions
                 </a>
                 <a
                   href="tel:+919717459671"
                   className="btn btn-outline"
                 >
-                  Call Showroom Directly 📞
+                  Call Showroom Desk
                 </a>
               </div>
             </div>
@@ -384,7 +390,7 @@ export default function Home() {
                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3500.569420063711!2d77.34178067645163!3d28.69260598406798!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390cfa5a0b965023%3A0x8ad4f60675c17ec3!2sSR%20COMMUNICATION!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin"
                 width="100%"
                 height="100%"
-                style={{ border: 0, borderRadius: '24px', minHeight: '380px' }}
+                style={{ border: 0, borderRadius: '18px', minHeight: '380px' }}
                 allowFullScreen={true}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
